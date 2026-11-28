@@ -4,6 +4,23 @@ What each userscript does. Install links are in the [README](../README.md#instal
 Some scripts have settings, as constants at the top of the file: edit them in
 your userscript manager. An update from Greasy Fork overwrites the edit.
 
+## À portée de tram
+
+### [`tram/worst-destination.user.js`](../userscripts/tram/worst-destination.user.js)
+
+Choose any city on [À portée de tram](https://tram.camilleroux.com/), then open
+**Comparer les destinations (trajet le plus long)**. The comparison starts with
+the main map’s departure pin as its first destination. Click or tap the
+comparison map to add another destination, or choose an address in the site’s
+search and click **Ajouter le départ de la carte**. Use **Retirer** to remove a
+destination.
+
+Each point is colored by the longest estimated transit trip from that point
+to any selected destination. Inside the 30-minute contour, you can reach every
+selected destination in 30 minutes or less. Use **Bus** to include bus routes,
+**Échelle** to adjust the color scale, and **Isochrones** to choose which time
+contours appear.
+
 ## Demonic Scans
 
 ### [`demonicscans/favorites.user.js`](../userscripts/demonicscans/favorites.user.js)
