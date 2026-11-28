@@ -2,13 +2,13 @@
 // @name         À portée de tram — Comparer les destinations
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.0
-// @description  Color each point in Paris by the longest transit time to any of your chosen destinations.
-// @description:fr Colore chaque point de la carte de Paris selon le plus long trajet vers vos destinations.
+// @version      1.1.0
+// @description  Color any city map on À portée de tram by the longest transit time to your chosen destinations.
+// @description:fr Colore chaque point de la carte selon le plus long trajet vers vos destinations, dans toutes les villes du site.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/tram/worst-destination.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
-// @match        https://tram.camilleroux.com/paris/*
+// @match        https://tram.camilleroux.com/*
 // @run-at       document-idle
 // @noframes
 // @grant        none
@@ -157,7 +157,7 @@
       for (const [to, minutes] of edges) reverse[to].push([from, minutes]);
     });
     const rail = routeStates.map(({ routeId }) => routeInfo[routeId]?.rail);
-    const walk = walkingModel(data.rivers, data.bridges);
+    const walk = walkingModel(data.rivers ?? [], data.bridges ?? []);
     const speed = meta.walkMetersPerMinute;
 
     return (destination, bus) => {
@@ -219,7 +219,7 @@
   }
 
   function comparisonMap(data, canvas) {
-    const { cells, meta, boroughs, arrondissements, routes } = data;
+    const { cells, meta, boroughs, routes } = data;
     const { gridCols: cols, gridRows: rows, bounds, viewBounds } = meta;
     const [west, south, east, north] = bounds;
     const cellWidth = (east - west) / cols;
@@ -231,7 +231,7 @@
     const ctx = canvas.getContext('2d');
     const land = polygonPath(boroughs.flatMap(({ polygons }) => polygons));
     const water = data.water.map((polygon) => polygonPath([polygon]));
-    const boundaries = polygonPath([...boroughs, ...arrondissements].map(({ outline }) => outline));
+    const boundaries = polygonPath([...boroughs, ...(data.arrondissements ?? [])].map(({ outline }) => outline));
     const railStops = data.stations.filter(({ rail }) => rail);
     const routePaths = new Map();
     for (const { color, points } of routes) {
