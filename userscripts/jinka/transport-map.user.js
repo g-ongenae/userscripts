@@ -2,7 +2,7 @@
 // @name         Jinka — Transports et autoroutes
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.2.0
+// @version      1.3.0
 // @description  Toggle transit lines and motorways, estimate travel times, and export a shortlist of Jinka listings filtered by price, floor area, and travel time.
 // @description:fr Affichez les lignes de transport et les autoroutes, estimez les trajets et exportez une sélection d’annonces Jinka filtrées par prix, superficie et temps de trajet.
 // @license      MIT
@@ -440,6 +440,17 @@
     return Number.isFinite(lat) && Number.isFinite(lng) ? [lng, lat] : null;
   }
 
+  function listingPoint(container) {
+    // The detail map uses a circle around the listing coordinates, or a polygon for a broader area.
+    for (let fiber = reactFiber(container); fiber; fiber = fiber.return) {
+      const props = fiber.memoizedProps;
+      if (typeof props?.uuid !== 'string' || !Object.hasOwn(props, 'lat') || !Object.hasOwn(props, 'lng')) continue;
+      const { lng, lat } = props;
+      return Number.isFinite(lng) && Number.isFinite(lat) && lng && lat ? [lng, lat] : null;
+    }
+    return null;
+  }
+
   function mapListingProps(container) {
     // AdMapView receives the original map markers, before Jinka offsets overlapping pins.
     let fiber = reactFiber(container);
@@ -615,7 +626,7 @@
     return { section, form, inputs, start, cancel, copy, status, results, clipboard };
   }
 
-  function makePanel(container) {
+  function makePanel(container, isListing, point) {
     const host = element('div');
     host.setAttribute('data-jinka-transports', '');
     host.style.cssText = 'position:absolute;inset:0;z-index:1001;pointer-events:none';
@@ -677,7 +688,9 @@
     const status = element('div', '', 'status');
     status.setAttribute('role', 'status');
     const fields = element('div');
-    const shortlist = makeShortlistPanel();
+    const shortlist = isListing ? null : makeShortlistPanel();
+    const trip = point ? element('button', 'Estimer les trajets') : null;
+    if (trip) trip.type = 'button';
     const roadToggle = element('label', 'Autoroutes, voies rapides et périphérique');
     const highway = element('input');
     highway.type = 'checkbox';
@@ -703,7 +716,9 @@
       ' · ',
       link('Obtenir un jeton PRIM', `${PRIM}/fr/apis/idfm-navitia-general-v2`),
     );
-    body.append(shortlist.section, fields, roadToggle, roadChoices, status, form, credits);
+    if (shortlist) body.append(shortlist.section);
+    if (trip) body.append(trip);
+    body.append(fields, roadToggle, roadChoices, status, form, credits);
     settings.append(body);
     const result = element('article');
     result.hidden = true;
@@ -732,6 +747,7 @@
       settings,
       fields,
       shortlist,
+      trip,
       status,
       highway,
       roadChoices,
@@ -875,7 +891,7 @@
     }
   }
 
-  function mount(container, map) {
+  function mount(container, map, listingPath) {
     const pane = container.querySelector('.leaflet-overlay-pane');
     const canvas = element('canvas');
     const context = canvas.getContext('2d');
@@ -884,7 +900,8 @@
     canvas.setAttribute('data-jinka-transport-overlay', '');
     canvas.setAttribute('aria-hidden', 'true');
     pane.append(canvas);
-    const panel = makePanel(container);
+    const point = listingPath ? listingPoint(container) : null;
+    const panel = makePanel(container, Boolean(listingPath), point);
     const events = new AbortController();
     const options = { signal: events.signal };
     let rail;
@@ -926,6 +943,19 @@
       }
       status();
     }
+    function roadPicker() {
+      const names = [...new Set(roads?.roads.map((road) => road.name))].sort((a, b) =>
+        a.localeCompare(b, 'fr', { numeric: true }),
+      );
+      panel.roadChoices.replaceChildren(
+        ...names.map((name) =>
+          visibilityChoice(name, ROAD_COLOR, !prefs.hiddenRoads.includes(name), (enabled) => {
+            prefs.hiddenRoads = setVisibility(prefs.hiddenRoads, name, enabled);
+            changed();
+          }),
+        ),
+      );
+    }
     function updateRoads() {
       const bounds = mapBounds(map);
       showRoads = false;
@@ -947,17 +977,7 @@
           .then((data) => {
             if (roadPromise !== pending || events.signal.aborted) return;
             roads = data;
-            const names = [...new Set(data.roads.map((road) => road.name))].sort((a, b) =>
-              a.localeCompare(b, 'fr', { numeric: true }),
-            );
-            panel.roadChoices.replaceChildren(
-              ...names.map((name) =>
-                visibilityChoice(name, ROAD_COLOR, !prefs.hiddenRoads.includes(name), (enabled) => {
-                  prefs.hiddenRoads = setVisibility(prefs.hiddenRoads, name, enabled);
-                  changed();
-                }),
-              ),
-            );
+            roadPicker();
             roadMessage = '';
             status();
             draw();
@@ -974,8 +994,22 @@
     }
     function changed() {
       GM_setValue('layers', prefs);
+      for (const instance of mounted.values()) instance.layersChanged(instance.layersChanged !== layersChanged);
+    }
+    function layersChanged(refreshControls) {
+      if (refreshControls) {
+        panel.highway.checked = prefs.highways;
+        panel.roadChoices.hidden = !prefs.highways;
+        linePicker(panel.fields, rail?.lines ?? [], changed);
+        roadPicker();
+      }
       resetShortlist('Les lignes ou autoroutes ont changé. Relancez le préfiltre.');
       updateRoads();
+      if (selected) estimate(selected);
+    }
+    function tokenChanged() {
+      resetShortlist('Le jeton PRIM a changé. Relancez le préfiltre.');
+      panel.apiKey.placeholder = token ? 'Jeton PRIM enregistré' : 'Jeton PRIM (API)';
       if (selected) estimate(selected);
     }
 
@@ -1196,31 +1230,45 @@
     }
 
     panel.close.addEventListener('click', hide, options);
-    shortlist.form.addEventListener('submit', prefilter, options);
-    shortlist.form.addEventListener(
-      'input',
-      () => resetShortlist('Les seuils ont changé. Relancez le préfiltre.'),
-      options,
-    );
-    shortlist.cancel.addEventListener('click', () => resetShortlist('Analyse annulée.'), options);
-    shortlist.copy.addEventListener(
+    panel.trip?.addEventListener(
       'click',
-      async () => {
-        const data = exportText;
-        if (!data) return;
-        try {
-          await navigator.clipboard.writeText(data);
-          if (exportText === data) shortlist.copy.textContent = 'Shortlist copiée';
-        } catch {
-          if (exportText !== data || events.signal.aborted) return;
-          shortlist.clipboard.value = data;
-          shortlist.clipboard.hidden = false;
-          shortlist.clipboard.focus();
-          shortlist.clipboard.select();
-        }
+      () => {
+        panel.settings.open = false;
+        estimate({ point, label: 'Annonce' });
       },
       options,
     );
+    if (shortlist) {
+      shortlist.form.addEventListener('submit', prefilter, options);
+      shortlist.form.addEventListener(
+        'input',
+        () => resetShortlist('Les seuils ont changé. Relancez le préfiltre.'),
+        options,
+      );
+      shortlist.cancel.addEventListener('click', () => resetShortlist('Analyse annulée.'), options);
+      shortlist.copy.addEventListener(
+        'click',
+        async () => {
+          const data = exportText;
+          if (!data) return;
+          try {
+            await navigator.clipboard.writeText(data);
+            if (exportText === data) shortlist.copy.textContent = 'Shortlist copiée';
+          } catch {
+            if (exportText !== data || events.signal.aborted) return;
+            shortlist.clipboard.value = data;
+            shortlist.clipboard.hidden = false;
+            shortlist.clipboard.focus();
+            shortlist.clipboard.select();
+          }
+        },
+        options,
+      );
+      for (const type of ['pointerover', 'focusin', 'click']) {
+        container.addEventListener(type, onPin, { ...options, capture: true });
+      }
+      for (const type of ['pointerout', 'focusout']) container.addEventListener(type, leavePin, options);
+    }
     panel.highway.addEventListener(
       'change',
       () => {
@@ -1236,13 +1284,11 @@
         event.preventDefault();
         token = panel.apiKey.value.trim();
         GM_setValue('prim-token', token);
-        resetShortlist('Le jeton PRIM a changé. Relancez le préfiltre.');
         for (const key of routes.keys()) {
           if (key.startsWith('transit:')) routes.delete(key);
         }
         panel.apiKey.value = '';
-        panel.apiKey.placeholder = token ? 'Jeton PRIM enregistré' : 'Jeton PRIM (API)';
-        if (selected) estimate(selected);
+        for (const instance of mounted.values()) instance.tokenChanged();
       },
       options,
     );
@@ -1255,11 +1301,6 @@
       },
       options,
     );
-    for (const type of ['pointerover', 'focusin', 'click']) {
-      container.addEventListener(type, onPin, { ...options, capture: true });
-    }
-    for (const type of ['pointerout', 'focusout']) container.addEventListener(type, leavePin, options);
-
     const onZoom = () => {
       canvas.hidden = true;
     };
@@ -1277,28 +1318,40 @@
     linePicker(panel.fields, [], changed);
     loadRails();
     updateRoads();
-    return () => {
-      events.abort();
-      hide();
-      cancelAnimationFrame(frame);
-      for (const [event, listener] of listeners) map.off(event, listener);
-      canvas.remove();
-      panel.host.remove();
+    return {
+      listingPath,
+      layersChanged,
+      tokenChanged,
+      destroy() {
+        events.abort();
+        hide();
+        cancelAnimationFrame(frame);
+        for (const [event, listener] of listeners) map.off(event, listener);
+        canvas.remove();
+        panel.host.remove();
+      },
     };
   }
 
   let scanFrame = 0;
   function scan() {
     scanFrame = 0;
-    for (const [container, destroy] of mounted) {
-      if (!container.isConnected || !container.querySelector('[data-jinka-transport-overlay]')) {
-        destroy();
+    const listingPath = location.pathname.match(/^\/ad\/[^/]+/)?.[0];
+    for (const [container, instance] of mounted) {
+      if (
+        !container.isConnected ||
+        instance.listingPath !== listingPath ||
+        (listingPath && !container.getClientRects().length) ||
+        !container.querySelector('[data-jinka-transport-overlay]')
+      ) {
+        instance.destroy();
         mounted.delete(container);
       }
     }
     for (const container of document.querySelectorAll('.leaflet-container')) {
       if (mounted.has(container) || !container.getClientRects().length) continue;
       if (
+        !listingPath &&
         ![...container.querySelectorAll(PIN)].some((marker) => PRICE.test(marker.textContent)) &&
         !mapListingProps(container)
       ) {
@@ -1306,12 +1359,15 @@
       }
       const map = findMap(container);
       if (!map) continue;
-      const destroy = mount(container, map);
-      if (destroy) mounted.set(container, destroy);
+      if (listingPath) map.invalidateSize();
+      const instance = mount(container, map, listingPath);
+      if (instance) mounted.set(container, instance);
     }
   }
-  new MutationObserver(() => {
+  function scheduleScan() {
     if (!scanFrame) scanFrame = requestAnimationFrame(scan);
-  }).observe(document.body, { childList: true, subtree: true });
+  }
+  new MutationObserver(scheduleScan).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', scheduleScan);
   scan();
 })();

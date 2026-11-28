@@ -204,6 +204,10 @@ motorways and the Périphérique. Hover over or click a listing pin for the walk
 to a station, the transit trip to Châtelet–Les Halles and the drive to a motorway
 entrance. Add a PRIM API token in **Transports** for the in-map transit estimate.
 
+The same layers appear on each listing’s **Localisation** map, including in
+fullscreen. When Jinka supplies a listing point, open **Transports → Estimer
+les trajets** to see travel times from that point.
+
 Under **Présélection des annonces**, set a maximum price, a minimum floor area,
 and maximum travel times. Blank fields skip that filter. **Préfiltrer** checks
 the geolocated listings in the current map view. A listing with missing data
