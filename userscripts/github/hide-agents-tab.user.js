@@ -2,9 +2,9 @@
 // @name         GitHub — Hide the Agents tab
 // @namespace    https://github.com/g-ongenae/dotfiles
 // @author       g-ongenae
-// @version      1.5.0
-// @description  Hides the "Agents" tab of the repository navigation bar, its entry in the overflow menu shown on narrow windows, the Copilot button (and its dropdown) of the page header, the Copilot panel button of the pull request header, the "Ask about this diff" button of each file in the pull request diff, and the "Ask Copilot about this file" button of the file view.
-// @description:fr Masque l’onglet « Agents » de la navigation du dépôt GitHub, y compris dans le menu affiché quand la fenêtre est étroite. Masque aussi le bouton Copilot et son menu dans l’en-tête de la page, le bouton du panneau Copilot dans l’en-tête des pull requests le bouton « Ask about this diff » de chaque fichier modifié et le bouton « Ask Copilot about this file » de l’affichage d’un fichier.
+// @version      1.6.0
+// @description  Hides the "Agents" tab of the repository navigation bar, its entry in the overflow menu shown on narrow windows, and Copilot buttons in the page header (including its dropdown), repository README toolbar, pull request header and file diffs, and file view.
+// @description:fr Masque l’onglet « Agents » de la navigation du dépôt GitHub, y compris dans le menu affiché quand la fenêtre est étroite. Masque aussi les boutons Copilot dans l’en-tête de la page (y compris son menu), la barre d’outils du README du dépôt, l’en-tête et les fichiers modifiés des pull requests, et l’affichage d’un fichier.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/github/hide-agents-tab.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
@@ -62,6 +62,10 @@
   // The "Ask Copilot about this file" button of the file view header, left of "Raw"; its tooltip
   // is a popover sibling that only shows on hover, so it disappears with the button
   const COPILOT_FILE = ':is([data-testid="copilot-ask-menu"], #blob-view-header-copilot-icon)';
+  // The "Ask Copilot about this repository" button in the README toolbar. Hide its slot along
+  // with the tooltip, matching the CSS module class without its generated suffix.
+  const COPILOT_README =
+    'div:is([class^="readmeHeaderSlot__"], [class*=" readmeHeaderSlot__"]):has(> button > svg.octicon-copilot)';
 
   // ---------- Styles ----------
   // Injected at document-start so the tab never flashes
@@ -75,6 +79,7 @@
     ${COPILOT_DIFF} { display: none !important; }
     ${COPILOT_DIFF_WRAPPER} { display: none !important; }
     ${COPILOT_FILE} { display: none !important; }
+    ${COPILOT_README} { display: none !important; }
   `;
   (document.head || document.documentElement).appendChild(style);
 })();
