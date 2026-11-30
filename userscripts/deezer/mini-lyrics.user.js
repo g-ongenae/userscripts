@@ -2,7 +2,7 @@
 // @name         Deezer — Mini lyrics
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.1
+// @version      1.1.0
 // @description  Shows the current song and its lyrics in a compact panel you can select for Firefox Mini Window. Timed lyrics follow playback.
 // @description:fr Affiche le titre en cours et ses paroles dans un panneau à sélectionner pour la mini-fenêtre de Firefox. Les paroles synchronisées suivent la lecture.
 // @license      MIT
@@ -46,10 +46,11 @@
     #${PANEL_ID} {
       all: initial;
       box-sizing: border-box;
-      /* Anchor to the page so the panel stays inside Firefox's selected rectangle. */
-      position: absolute;
-      inset-block-start: min(90px, 14vh);
-      inset-inline-end: 16px;
+      /* Firefox preserves the layout viewport when it frames a selection. */
+      position: fixed;
+      inset-block-start: min(100px, 15vh);
+      inset-inline: 0;
+      margin-inline: auto;
       inline-size: min(370px, calc(100% - 32px));
       block-size: min(430px, 63vh);
       z-index: 1000;
@@ -167,8 +168,8 @@
 
   let timer;
   let trackKey;
-  let requestedAt;
-  let rendered;
+  let request;
+  let lyricsQuery;
   let timedLines = [];
   let activeLine;
 
@@ -204,7 +205,7 @@
     if (line.milliseconds != null && line.milliseconds !== '' && Number.isFinite(Number(line.milliseconds))) {
       return Number(line.milliseconds);
     }
-    const stamp = /^\[(\d+):(\d+(?:\.\d+)?)\]$/.exec(line.lrc_timestamp);
+    const stamp = /^\[(\d+):(\d+(?:\.\d+)?)\]$/.exec(line.lrcTimestamp);
     return stamp ? Math.round((Number(stamp[1]) * 60 + Number(stamp[2])) * 1000) : null;
   }
 
@@ -249,39 +250,94 @@
     lyrics.scrollTop = current ? current.offsetTop - (lyrics.clientHeight - current.offsetHeight) / 2 : 0;
   }
 
+  function findLyricsClient() {
+    // The player toolbar is rendered under Deezer's Apollo provider. Reuse
+    // that client so Deezer handles authentication, locale and its own cache.
+    const nativePlayer = document.querySelector(PLAYER);
+    const node = nativePlayer?.wrappedJSObject ?? nativePlayer;
+    const key = node && Object.keys(node).find((name) => name.startsWith('__reactFiber$'));
+    for (let fiber = key && node[key]; fiber; fiber = fiber.return) {
+      const client = fiber.memoizedProps?.value?.client;
+      if (typeof client?.query === 'function' && client.cache) return client;
+    }
+    return page.__APOLLO_CLIENT__;
+  }
+
+  function getLyricsQuery() {
+    if (lyricsQuery) return lyricsQuery;
+    let runtime;
+    const captureRuntime = (require) => {
+      runtime = require;
+    };
+    const callback =
+      page !== window && typeof exportFunction === 'function' ? exportFunction(captureRuntime, page) : captureRuntime;
+    page.webpackJsonpDeezer.push(page.Array.of(page.Array.of(PANEL_ID), new page.Object(), callback));
+    // Find the bundled GraphQL parser by its diagnostic text. Webpack module
+    // IDs and minified export names can change between Deezer builds.
+    const parserModule = Object.keys(runtime.m).find((id) => String(runtime.m[id]).includes('graphql-tag enforces'));
+    const gql = Object.values(runtime(parserModule)).find(
+      (value) => typeof value === 'function' && value.gql === value,
+    );
+    lyricsQuery = gql(`
+      query GetLyrics($trackId: String!) {
+        track(trackId: $trackId) {
+          id
+          lyrics {
+            id
+            text
+            synchronizedLines { line milliseconds lrcTimestamp }
+            synchronizedWordByWordLines { start words { word } }
+            copyright
+          }
+        }
+      }
+    `);
+    return lyricsQuery;
+  }
+
+  async function loadLyrics(trackId, pending) {
+    try {
+      const client = findLyricsClient();
+      const options = new page.Object();
+      options.query = getLyricsQuery();
+      options.variables = new page.Object();
+      options.variables.trackId = trackId;
+      const result = await client.query(options);
+      if (pending !== request || panel.hidden) return;
+      if (!result.data || result.errors?.length) throw new Error('Deezer lyrics request failed');
+
+      const data = result.data.track?.lyrics;
+      let rows = data?.synchronizedLines;
+      if (!rows?.some((line) => line?.line?.trim()) && data?.synchronizedWordByWordLines?.length) {
+        rows = Array.from(data.synchronizedWordByWordLines, (line) => ({
+          line: Array.from(line.words, (word) => word.word.trim()).join(' '),
+          milliseconds: line.start,
+        }));
+      }
+      renderLyrics(rows?.some((line) => line?.line?.trim()) ? rows : data?.text, data?.copyright);
+    } catch {
+      if (pending === request && !panel.hidden) showMessage(labels.failed);
+    } finally {
+      pending.finished = true;
+    }
+  }
+
   function update() {
-    // Deezer exposes its player on the page. Use its session and lyric cache.
     const player = page.dzPlayer;
     const song = player?.getCurrentSong?.();
-    const lyricId = song?.SNG_ID ? Number(player.getCurrentSong('LYRICS_ID')) || 0 : 0;
-    const key = song?.SNG_ID ? `${song.SNG_ID}:${lyricId}` : null;
+    const key = song?.SNG_ID ? String(song.SNG_ID) : null;
     if (key !== trackKey) {
       trackKey = key;
-      requestedAt = null;
-      rendered = false;
+      request = null;
       timedLines = [];
       activeLine = undefined;
       showTrack(key ? song : null, key ? song.DURATION || player.getDuration?.() : 0);
-    }
-    if (!key) return showMessage(labels.waiting);
-    if (!lyricId) return showMessage(labels.missing);
-
-    if (!rendered) {
-      const raw = player.getLyrics?.();
-      if (raw != null) {
-        renderLyrics(raw, player.getLyricsMetadata?.()?.copyrights);
-        rendered = true;
-      } else if (requestedAt === null) {
-        requestedAt = Date.now();
-        showMessage(labels.loading);
-        try {
-          player.loadLyrics();
-        } catch {
-          showMessage(labels.failed);
-        }
-      } else if (Date.now() - requestedAt >= LOAD_TIMEOUT_MS) {
-        showMessage(labels.failed);
-      }
+      if (!key) return showMessage(labels.waiting);
+      showMessage(labels.loading);
+      request = { started: Date.now(), finished: false };
+      void loadLyrics(key, request);
+    } else if (request && !request.finished && Date.now() - request.started >= LOAD_TIMEOUT_MS) {
+      showMessage(labels.failed);
     }
     if (timedLines.length) followPlayback(player.getPosition?.());
   }
