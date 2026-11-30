@@ -144,9 +144,7 @@ in a new tab. If the browser blocks the new tab, the panel shows links to both
 routes. Put the tabs side by side to compare the distance and estimated time.
 
 The script uses regular Google Maps directions links and needs no API key. For
-a future departure or arrival time, set the same time in each Maps tab. To try
-the script locally, paste its source into a new script in your userscript
-manager and save it.
+a future departure or arrival time, set the same time in each Maps tab.
 
 ### [`google/meet-float-controls.user.js`](../userscripts/google/meet-float-controls.user.js)
 

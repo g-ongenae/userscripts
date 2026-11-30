@@ -2,11 +2,14 @@
 // @name         Google Maps — Compare routes
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.0
+// @version      1.0.1
 // @description  Open two Google Maps routes with the same starting point and travel mode, without an API key.
+// @description:fr Ouvre deux itinéraires Google Maps avec le même point de départ et le même mode de transport, sans clé API.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/google/maps-compare-routes.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @updateURL    https://update.greasyfork.org/scripts/608318.meta.js
+// @downloadURL  https://update.greasyfork.org/scripts/608318.user.js
 // @match        https://www.google.com/maps
 // @match        https://www.google.com/maps/*
 // @match        https://www.google.fr/maps
@@ -153,6 +156,8 @@
 
     const routeB = directionsUrl(origin.value, destinationB.value, mode.value);
     const routeC = directionsUrl(origin.value, destinationC.value, mode.value);
+    // TODO: Offer to open both routes side by side once userscript managers can create browser split views.
+    // https://github.com/w3c/webextensions/issues/967
     // Open only one new tab per click. The current tab displays the first route.
     const secondTab = window.open('about:blank', '_blank');
     if (!secondTab) {
