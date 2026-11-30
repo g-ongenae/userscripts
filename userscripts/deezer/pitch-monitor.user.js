@@ -2,7 +2,7 @@
 // @name         Deezer — Pitch monitor
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.1.0
+// @version      1.2.0
 // @description  Shows the song’s estimated pitch and your microphone pitch on a live chart, with a sharp or flat comparison in cents.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/deezer/pitch-monitor.user.js
@@ -29,22 +29,36 @@
   const SAMPLE_MS = 40;
   const IN_TUNE_CENTS = 20;
   const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-  const LIGHT_SCHEME = '(prefers-color-scheme: light)';
-  const darkChart = {
-    sharpRow: '#19151f',
-    naturalRow: '#231e2a',
-    label: '#d3c7db',
-    grid: '#514559',
-    song: '#ffbc71',
-    mic: '#87e7db',
+  const PANEL_ID = 'deezer-pitch-monitor';
+  const PLAYER = '[data-testid="miniplayer_container"]';
+  const pageRoot = document.documentElement;
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+  const compact = matchMedia('(max-width: 760px), (max-width: 1200px) and (max-height: 1000px), (max-height: 530px)');
+  const french = /^fr\b/i.test(pageRoot.lang);
+  const localize = (en, fr) => (french ? fr : en);
+  const title = french ? 'Moniteur de justesse' : 'Pitch monitor';
+  const labels = {
+    song: french ? 'Titre' : 'Song',
+    mic: french ? 'Voix' : 'Voice',
+    close: french ? 'Fermer le moniteur de justesse' : 'Close pitch monitor',
+    details: french ? 'Détails des entrées audio' : 'Audio input details',
+    earlier: french ? 'Il y a 8 s' : '8 s ago',
+    now: french ? 'Maintenant' : 'Now',
+    waiting: french ? 'En attente du titre' : 'Waiting for song',
+    idle: french ? 'Sélectionnez une source pour afficher les notes.' : 'Select an input to see pitch history.',
+    headphones: french
+      ? 'Utilisez un casque pour isoler votre voix.'
+      : 'Use headphones to keep the song out of the mic.',
+    chart: french
+      ? 'Historique des huit dernières secondes. Le titre est en ambre et votre voix en turquoise.'
+      : 'Pitch history over eight seconds. Amber bands show the estimated song notes. The teal line shows your voice.',
   };
-  const lightChart = {
-    sharpRow: '#f8f4fa',
-    naturalRow: '#eee7f2',
-    label: '#5c4d69',
-    grid: '#b2a5bb',
-    song: '#874600',
-    mic: '#00635b',
+  const icon = (path) =>
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  const pitchColors = {
+    light: { song: '#874600', mic: '#00635b' },
+    dark: { song: '#ffbc71', mic: '#87e7db' },
   };
 
   function watchPlayerAudio() {
@@ -150,130 +164,213 @@
     };
   }
 
+  const palette = `
+    --surface: var(--tempo-colors-background-neutral-primary-default, light-dark(#fff, #161417));
+    --raised: var(--tempo-colors-background-neutral-secondary-default, light-dark(#f6f3f7, #242326));
+    --hover: var(--tempo-colors-background-neutral-secondary-hovered, light-dark(#eee9f2, #302d33));
+    --border: var(--divider-secondary, light-dark(#e4dfe8, #38343c));
+    --text: var(--tempo-colors-text-neutral-primary-default, light-dark(#17121d, #f8f6fa));
+    --muted: var(--tempo-colors-text-neutral-secondary-default, light-dark(#59515f, #a9a4af));
+    --accent: var(--tempo-colors-text-neutral-primary-selected, light-dark(#7012ab, #c689ff));
+    --focus: var(--tempo-colors-border-neutral-primary-focused, var(--accent));
+    --song: light-dark(${pitchColors.light.song}, ${pitchColors.dark.song});
+    --mic: light-dark(${pitchColors.light.mic}, ${pitchColors.dark.mic});
+    color: var(--text);
+    font: 14px/1.35 var(--tempo-fonts-body-default-regular, system-ui, sans-serif);
+  `;
+  const buttonStyle = `
+    box-sizing: border-box;
+    display: inline-grid; place-items: center;
+    inline-size: 32px; block-size: 32px; flex: none;
+    padding: 0; border: 0; border-radius: 50%;
+    color: inherit; background: transparent; cursor: pointer;
+  `;
+  const inputs = `
+    <div class="sources">
+      <button class="source" data-input="song" type="button" aria-label="${labels.song}" aria-pressed="false" aria-describedby="song-note">
+        <span class="dot"></span><span>${labels.song}</span><span class="note" id="song-note">—</span>
+      </button>
+      <button class="source" data-input="mic" type="button" aria-label="${labels.mic}" aria-pressed="false" aria-describedby="mic-note">
+        <span class="dot"></span><span>${labels.mic}</span><span class="note" id="mic-note">—</span>
+      </button>
+    </div>
+  `;
+  const inputStyle = `
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    .sources { display: flex; flex-wrap: wrap; gap: 6px; }
+    .source {
+      display: inline-flex; align-items: center; gap: 6px; min-block-size: 30px;
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 3px 9px; color: var(--text); background: transparent;
+      font: 600 12px/1.25 var(--tempo-fonts-body-default-regular, system-ui, sans-serif);
+      cursor: pointer;
+    }
+    .source:hover { background: var(--hover); }
+    .source[aria-pressed="true"] { background: var(--raised); border-color: var(--ink); }
+    [data-input="song"] { --ink: var(--song); }
+    [data-input="mic"] { --ink: var(--mic); }
+    .dot { inline-size: 6px; block-size: 6px; background: var(--ink); border-radius: 50%; }
+    .note { min-inline-size: 3ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .notice { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .notice:empty { margin: 0; }
+    button:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  `;
   const host = document.createElement('div');
+  host.id = PANEL_ID;
+  host.hidden = true;
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `
     <style>
       :host {
-        all: initial; position: fixed; z-index: 2147483647;
-        inset-inline-end: max(14px, env(safe-area-inset-right));
-        bottom: max(94px, calc(82px + env(safe-area-inset-bottom)));
-        font: 14px/1.35 system-ui, sans-serif; color: #f7f1f8;
-        color-scheme: dark;
-        --panel: #1d1823;
-        --source: #27212e;
-        --button: #302939;
-        --button-hover: #44364f;
-        --border: #55495e;
-        --focus: #f4caff;
-        --launcher-shadow: #0007;
-        --panel-shadow: #0008;
-        --chart: #17141c;
-        --muted: ${darkChart.label};
-        --comparison: #e2d6e8;
-        --song: ${darkChart.song};
-        --mic: ${darkChart.mic};
+        all: initial; position: fixed; z-index: 900;
+        inset-inline-end: max(16px, env(safe-area-inset-right));
+        inset-block-end: 96px;
+        color-scheme: light dark;
+        ${palette}
       }
-      @media ${LIGHT_SCHEME} {
-        :host {
-          color: #211829;
-          color-scheme: light;
-          --panel: #fff;
-          --source: #f5effa;
-          --button: #ede4f3;
-          --button-hover: #e2d4eb;
-          --border: #8c7898;
-          --focus: #7041a0;
-          --launcher-shadow: #21182926;
-          --panel-shadow: #21182933;
-          --chart: ${lightChart.sharpRow};
-          --muted: ${lightChart.label};
-          --comparison: #473752;
-          --song: ${lightChart.song};
-          --mic: ${lightChart.mic};
-        }
+      :host([hidden]) { display: none; }
+      :host([data-theme="light"]) { color-scheme: light; }
+      :host([data-theme="dark"]) { color-scheme: dark; }
+      :host([data-full-player]) {
+        inset-inline-start: max(16px, env(safe-area-inset-left)); inset-inline-end: auto;
       }
-      * { box-sizing: border-box; }
-      [hidden] { display: none !important; }
-      button {
-        color: inherit; font: inherit; background: var(--button); border: 1px solid var(--border);
-        border-radius: 9px; padding: 6px 10px; cursor: pointer; min-height: 32px;
-      }
-      button:hover { background: var(--button-hover); }
-      button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-      #launcher { border-radius: 20px; box-shadow: 0 4px 18px var(--launcher-shadow); font-weight: 650; }
+      ${inputStyle}
       section {
-        width: min(460px, calc(100vw - 28px)); max-height: calc(100dvh - 106px);
-        overflow: auto; padding: 14px; border: 1px solid var(--border); border-radius: 16px;
-        background: var(--panel); box-shadow: 0 12px 40px var(--panel-shadow);
+        inline-size: min(390px, calc(100vw - 32px));
+        max-block-size: calc(100dvh - 96px - 16px);
+        overflow: auto; padding: 10px 12px 12px;
+        border: 1px solid var(--border); border-radius: 12px;
+        background: var(--surface); box-shadow: 0 8px 24px light-dark(#21182929, #0008);
+      }
+      @media (min-width: 768px) {
+        :host([data-full-player]) section { inline-size: min(390px, calc(40vw - 32px)); }
       }
       header, .time { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      h2 { font-size: 17px; margin: 0; font-weight: 700; }
-      #close { padding-inline: 9px; }
-      .sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
-      .source { background: var(--source); min-width: 0; padding: 9px; border-radius: 10px; }
-      .source h3 { margin: 0; font-size: 13px; font-weight: 650; }
-      #song-note, #song-label { color: var(--song); }
-      #mic-note, #mic-label { color: var(--mic); }
-      .note {
-        display: block; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums;
-        line-height: 1.25; margin: 2px 0 5px;
+      header { margin-block-end: 6px; }
+      h2 { font-size: 16px; margin: 0; font-weight: 700; }
+      header button, summary { ${buttonStyle} }
+      header button:hover, summary:hover { background: var(--hover); }
+      summary { list-style: none; font-weight: 700; color: var(--muted); }
+      summary::-webkit-details-marker { display: none; }
+      .input-row { position: relative; min-block-size: 32px; }
+      .input-row .sources { padding-inline-end: 40px; }
+      details > summary { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+      .details {
+        margin-block-start: 8px; padding: 8px;
+        border-radius: 6px; background: var(--raised); color: var(--muted); font-size: 12px;
       }
-      .status { color: var(--muted); font-size: 12px; margin: 6px 0 0; min-height: 2.7em; }
+      .details p { margin: 0 0 4px; }
+      .details p:last-child { margin: 0; }
+      .chart { margin-block-start: 8px; }
       canvas {
-        display: block; width: 100%; height: clamp(105px, 30dvh, 194px);
-        background: var(--chart); border-radius: 8px;
+        display: block; inline-size: 100%; block-size: clamp(90px, 22dvh, 154px);
+        background: color-mix(in srgb, var(--raised), var(--surface) 30%); border-radius: 6px;
       }
-      .time { color: var(--muted); font-size: 11px; margin: 3px 2px 0; }
-      #comparison { font-variant-numeric: tabular-nums; margin: 7px 0 0; color: var(--comparison); }
+      :host([data-full-player]) canvas { block-size: clamp(74px, 12dvh, 118px); }
+      .time { color: var(--muted); font-size: 11px; margin: 2px 2px 0; }
+      .empty { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+      #comparison {
+        margin-inline-start: auto; font-size: 12px; font-weight: 600;
+        font-variant-numeric: tabular-nums; color: var(--muted);
+      }
       #comparison[data-in-tune] { color: var(--mic); }
     </style>
-    <button id="launcher" type="button" aria-expanded="false" aria-controls="panel">Pitch monitor</button>
-    <section id="panel" aria-labelledby="title" hidden>
+    <section aria-labelledby="title">
       <header>
-        <h2 id="title">Pitch monitor</h2>
-        <button id="close" type="button">Close</button>
+        <h2 id="title">${title}</h2>
+        <span id="comparison"></span>
+        <button id="close" type="button" aria-label="${labels.close}" title="${labels.close}">
+          ${icon('<path d="m6 6 12 12M18 6 6 18"/>')}
+        </button>
       </header>
-      <div class="sources">
-        <div class="source">
-          <h3 id="song-label">Song estimate</h3>
-          <output class="note" id="song-note" aria-labelledby="song-label" aria-live="off">—</output>
-          <button id="song-toggle" type="button" aria-describedby="song-status"></button>
-          <p class="status" id="song-status"></p>
-        </div>
-        <div class="source">
-          <h3 id="mic-label">Your voice</h3>
-          <output class="note" id="mic-note" aria-labelledby="mic-label" aria-live="off">—</output>
-          <button id="mic-toggle" type="button" aria-describedby="mic-status">Enable mic</button>
-          <p class="status" id="mic-status"></p>
-        </div>
+      <div class="input-row">
+        ${inputs}
+        <details>
+          <summary aria-label="${labels.details}" title="${labels.details}">
+            ${icon('<circle cx="12" cy="12" r="8"/><path d="M12 11v5m0-8v.1"/>')}
+          </summary>
+          <div class="details">
+            <p><strong>${labels.song}</strong> · <span id="song-status"></span></p>
+            <p><strong>${labels.mic}</strong> · <span id="mic-status"></span></p>
+          </div>
+        </details>
       </div>
-      <canvas role="img" aria-label="Pitch history over eight seconds. Amber bands show the estimated song notes. The teal line shows your voice."></canvas>
-      <div class="time" aria-hidden="true"><span>8 s ago</span><span>Now</span></div>
-      <p id="comparison">Enable both inputs to compare pitch.</p>
+      <p class="notice" role="status"></p>
+      <p class="empty">${labels.idle}</p>
+      <div class="chart" hidden>
+        <canvas role="img" aria-label="${labels.chart}"></canvas>
+        <div class="time" aria-hidden="true"><span>${labels.earlier}</span><span>${labels.now}</span></div>
+      </div>
     </section>
   `;
   document.body.append(host);
 
-  const byId = (id) => root.getElementById(id);
-  const launcher = byId('launcher');
-  const panel = byId('panel');
-  const close = byId('close');
-  const comparison = byId('comparison');
+  const launcher = document.createElement('button');
+  launcher.id = `${PANEL_ID}-toggle`;
+  launcher.type = 'button';
+  launcher.title = title;
+  launcher.setAttribute('aria-label', title);
+  launcher.setAttribute('aria-expanded', 'false');
+  launcher.setAttribute('aria-controls', PANEL_ID);
+  launcher.innerHTML = icon('<path d="M3 12h3l2-5 3 10 3-13 3 12 2-4h2"/>');
+  const launcherStyle = document.createElement('style');
+  launcherStyle.textContent = `
+    #${launcher.id} { ${buttonStyle} }
+    #${launcher.id}:hover {
+      background: var(--tempo-colors-background-neutral-secondary-hovered, light-dark(#eee9f2, #302d33));
+    }
+    #${launcher.id}[aria-expanded="true"] {
+      color: var(--tempo-colors-text-neutral-primary-selected, light-dark(#7012ab, #c689ff));
+    }
+    #${launcher.id}:focus-visible {
+      outline: 2px solid var(--tempo-colors-border-neutral-primary-focused, #a342f3);
+      outline-offset: 2px;
+    }
+  `;
+  document.head.append(launcherStyle);
+
+  const panel = root.querySelector('section');
+  const close = root.getElementById('close');
+  const comparison = root.getElementById('comparison');
   const canvas = root.querySelector('canvas');
   const chart = canvas.getContext('2d');
-  const prefersLight = window.matchMedia(LIGHT_SCHEME);
+  const chartRegion = root.querySelector('.chart');
+  const empty = root.querySelector('.empty');
+  const details = root.querySelector('details');
+  const dockNotice = root.querySelector('.notice');
+
+  const mini = document.createElement('div');
+  const miniRoot = mini.attachShadow({ mode: 'open' });
+  miniRoot.innerHTML = `
+    <style>
+      :host { display: block; padding: 6px 12px; border-block-start: 1px solid var(--border); ${palette} }
+      ${inputStyle}
+      .sources { justify-content: space-between; }
+    </style>
+    ${inputs}
+    <p class="notice" role="status"></p>
+  `;
+  const miniNotice = miniRoot.querySelector('.notice');
   const history = [];
   let audioContext;
   let timer;
+  let chartColors;
+  let noticeSurface = dockNotice;
 
   const song = {
-    toggle: byId('song-toggle'),
-    output: byId('song-note'),
-    status: byId('song-status'),
-    startLabel: capturePlayerAudio ? 'Analyze song' : 'Share tab',
-    stopLabel: capturePlayerAudio ? 'Stop song' : 'Stop tab audio',
-    hint: capturePlayerAudio ? 'Play a song on Deezer.' : 'Select this Deezer tab and turn on tab audio.',
+    controls: [root, miniRoot].map((surface) => surface.querySelector('[data-input="song"]')),
+    status: root.getElementById('song-status'),
+    startLabel: capturePlayerAudio
+      ? localize('Analyze song', 'Analyser le titre')
+      : localize('Share tab audio', 'Partager le son de l’onglet'),
+    stopLabel: localize('Stop analyzing the song', 'Arrêter l’analyse du titre'),
+    hint: capturePlayerAudio
+      ? localize('Play a song on Deezer.', 'Lancez un titre sur Deezer.')
+      : localize(
+          'Select this Deezer tab and turn on tab audio.',
+          'Sélectionnez cet onglet Deezer et activez le partage audio.',
+        ),
     request: () =>
       navigator.mediaDevices.getDisplayMedia({
         video: { displaySurface: 'browser' },
@@ -286,17 +383,18 @@
     highPass: 140,
     minHz: 82,
     clarity: 0.65,
-    quietStatus: capturePlayerAudio ? 'Waiting for song audio.' : 'Play a song in the shared tab.',
-    noPitchStatus: 'No clear pitch in the mix.',
-    pitchStatus: 'Dominant pitch in the mix',
+    quietStatus: capturePlayerAudio
+      ? labels.waiting
+      : localize('Play a song in the shared tab.', 'Lancez un titre dans l’onglet partagé.'),
+    noPitchStatus: localize('No clear pitch in the mix.', 'Aucune note nette dans le titre.'),
+    pitchStatus: localize('Dominant pitch in the mix', 'Note dominante du titre'),
   };
   const mic = {
-    toggle: byId('mic-toggle'),
-    output: byId('mic-note'),
-    status: byId('mic-status'),
-    startLabel: 'Enable mic',
-    stopLabel: 'Stop mic',
-    hint: 'Use headphones to keep the song out of the mic.',
+    controls: [root, miniRoot].map((surface) => surface.querySelector('[data-input="mic"]')),
+    status: root.getElementById('mic-status'),
+    startLabel: localize('Enable microphone', 'Activer le micro'),
+    stopLabel: localize('Turn off microphone', 'Désactiver le micro'),
+    hint: labels.headphones,
     request: () =>
       navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -304,10 +402,14 @@
     highPass: 60,
     minHz: 65,
     clarity: 0.82,
-    quietStatus: 'Sing a note.',
-    noPitchStatus: 'No clear pitch. Try a steady note.',
-    pitchStatus: 'Microphone pitch',
+    quietStatus: localize('Sing a note.', 'Chantez une note.'),
+    noPitchStatus: localize('No clear pitch. Try a steady note.', 'Aucune note nette. Essayez de tenir une note.'),
+    pitchStatus: localize('Microphone pitch', 'Note du micro'),
   };
+
+  for (const input of [song, mic]) {
+    input.notes = input.controls.map((control) => control.querySelector('.note'));
+  }
 
   function setText(element, text) {
     if (element.textContent !== text) element.textContent = text;
@@ -378,7 +480,10 @@
       return session.read?.();
     } catch {
       disconnectAudio(session);
-      song.message = 'Firefox could not read this song’s audio.';
+      song.message = localize(
+        'Firefox could not read this song’s audio.',
+        'Firefox ne peut pas lire le son de ce titre.',
+      );
       return null;
     }
   }
@@ -395,7 +500,15 @@
     const direct = input === song && capturePlayerAudio;
     const method = input === song ? 'getDisplayMedia' : 'getUserMedia';
     if (!direct && !navigator.mediaDevices?.[method]) {
-      releaseInput(input, input === song ? 'Use desktop Chrome or Edge for tab audio.' : 'Microphone unavailable.');
+      releaseInput(
+        input,
+        input === song
+          ? localize(
+              'Tab audio sharing is unavailable in this browser.',
+              'Le partage du son de l’onglet est indisponible dans ce navigateur.',
+            )
+          : localize('Microphone unavailable.', 'Micro indisponible.'),
+      );
       return;
     }
     try {
@@ -415,31 +528,32 @@
         // The browser requires a video track for the picker. Release it without reading it.
         video?.stop();
         if (!isTab || !track) {
-          releaseInput(input, 'Select this browser tab with tab audio on. Use desktop Chrome or Edge if needed.');
+          releaseInput(input, song.hint);
           return;
         }
       }
       if (!track || track.readyState !== 'live') {
-        releaseInput(input, 'Audio input ended. Try again.');
+        releaseInput(input, localize('Audio input ended. Try again.', 'L’entrée audio a été coupée. Réessayez.'));
         return;
       }
       track.addEventListener('ended', () => {
-        if (input.session === session) releaseInput(input, 'Audio input ended. Start it again to continue.');
+        if (input.session === session)
+          releaseInput(input, localize('Audio input ended. Try again.', 'L’entrée audio a été coupée. Réessayez.'));
       });
       prepareAudio(input, session, context, track);
     } catch (error) {
       if (input.session !== session) return;
-      let message = 'Could not start song analysis.';
+      let message = localize('Could not start song analysis.', 'Impossible d’analyser le titre.');
       if (!direct) {
         const blocked = error.name === 'NotAllowedError';
         message =
           input === song
             ? blocked
-              ? 'Tab sharing was canceled or blocked.'
-              : 'Could not start tab audio. Try desktop Chrome or Edge.'
+              ? localize('Tab sharing was canceled or blocked.', 'Le partage de l’onglet a été annulé ou bloqué.')
+              : song.hint
             : blocked
-              ? 'Microphone access was canceled or blocked.'
-              : 'Could not open the microphone.';
+              ? localize('Microphone access was canceled or blocked.', 'L’accès au micro a été annulé ou bloqué.')
+              : localize('Could not open the microphone.', 'Impossible d’accéder au micro.');
       }
       releaseInput(input, message);
     }
@@ -448,9 +562,16 @@
   function updateReadout(input, reading) {
     const { session } = input;
     const pitch = reading?.pitch ?? null;
-    setText(input.output, pitch === null ? '—' : noteName(Math.round(pitch)));
     const direct = input === song && capturePlayerAudio;
-    setText(input.toggle, session ? (session.read || direct ? input.stopLabel : 'Cancel') : input.startLabel);
+    const pending = session && !direct && !session.read;
+    const action = pending ? localize('Cancel', 'Annuler') : session ? input.stopLabel : input.startLabel;
+    const note = pitch === null ? '—' : noteName(Math.round(pitch));
+    const pressed = String(Boolean(session));
+    for (const output of input.notes) setText(output, note);
+    for (const control of input.controls) {
+      if (control.getAttribute('aria-pressed') !== pressed) control.setAttribute('aria-pressed', pressed);
+      if (control.title !== action) control.title = action;
+    }
     let status = input.message || input.hint;
     if (reading) {
       status = reading.quiet ? input.quietStatus : input.noPitchStatus;
@@ -458,20 +579,32 @@
         const hz = (440 * 2 ** ((pitch - 69) / 12)).toFixed(1);
         status = `${hz} Hz · ${input.pitchStatus}`;
       }
-    } else if (session && (direct ? audioContext?.state === 'suspended' : session.read)) {
-      status = 'Click the panel to resume audio.';
-    } else if (session) {
-      if (input === mic) status = 'Allow microphone access in the browser.';
+    } else if (session && audioContext?.state === 'suspended' && !pending) {
+      status = localize('Click the panel to resume audio.', 'Cliquez sur le panneau pour reprendre l’analyse.');
+    } else if (session && direct) {
+      status = labels.waiting;
     }
     setText(input.status, status);
     return pitch;
+  }
+
+  function inputNotice(input) {
+    if (input.message) return input === mic ? `${input.message} ${mic.hint}` : input.message;
+    const { session } = input;
+    if (!session) return '';
+    const direct = input === song && capturePlayerAudio;
+    if (!session.read && !direct) return input.hint;
+    if (audioContext?.state === 'suspended') {
+      return localize('Click the panel to resume audio.', 'Cliquez sur le panneau pour reprendre l’analyse.');
+    }
+    return direct && !session.read ? labels.waiting : '';
   }
 
   function drawChart(now) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!chart || !width || !height) return;
-    const colors = prefersLight.matches ? lightChart : darkChart;
+    const colors = chartColors;
     const scale = window.devicePixelRatio || 1;
     const pixelsWide = Math.round(width * scale);
     const pixelsHigh = Math.round(height * scale);
@@ -498,15 +631,16 @@
     const labelWidth = 31;
     const y = (pitch) => (high + 0.5 - pitch) * row;
     const x = (time) => width - ((now - time) / HISTORY_MS) * (width - labelWidth);
-    chart.font = '10px system-ui, sans-serif';
+    chart.font = '11px system-ui, sans-serif';
     chart.textBaseline = 'middle';
     for (let note = low; note <= high; note++) {
       const sharp = NOTE_NAMES[note % 12].includes('♯');
       chart.fillStyle = sharp ? colors.sharpRow : colors.naturalRow;
       chart.fillRect(0, y(note + 0.5), width, row);
-      if (row >= 13 || note % (row >= 6 ? 3 : 6) === 0) {
+      const labelY = y(note);
+      if (labelY >= 8 && labelY <= height - 8 && (row >= 13 || note % (row >= 6 ? 3 : 6) === 0)) {
         chart.fillStyle = colors.label;
-        chart.fillText(noteName(note), 4, y(note));
+        chart.fillText(noteName(note), 4, labelY);
       }
     }
     chart.fillStyle = colors.grid;
@@ -520,23 +654,29 @@
     chart.clip();
     chart.fillStyle = colors.song;
     chart.globalAlpha = 0.76;
-    for (let i = 0; i < history.length; i++) {
-      const point = history[i];
-      if (point.song === null) continue;
-      const end = Math.min(history[i + 1]?.time ?? now, point.time + SAMPLE_MS * 1.5);
-      chart.fillRect(
-        x(point.time),
-        y(Math.round(point.song)) - row * 0.39,
-        Math.max(1, x(end) - x(point.time)),
-        row * 0.78,
-      );
+    let band;
+    function drawSongBand() {
+      if (!band || band.start === band.end) return;
+      const left = x(band.start);
+      const right = x(Math.min(band.end + SAMPLE_MS, now));
+      chart.fillRect(left, y(band.note) - row * 0.39, right - left, row * 0.78);
     }
+    for (const point of history) {
+      const note = point.song === null ? null : Math.round(point.song);
+      if (band && (band.note !== note || point.time - band.end > SAMPLE_MS * 2.5)) {
+        drawSongBand();
+        band = null;
+      }
+      if (note === null) continue;
+      band ??= { note, start: point.time, end: point.time };
+      band.end = point.time;
+    }
+    drawSongBand();
 
     chart.globalAlpha = 1;
-    chart.strokeStyle = colors.mic;
     chart.fillStyle = colors.mic;
-    chart.lineWidth = 1.8;
     chart.lineJoin = 'round';
+    chart.lineCap = 'round';
     chart.beginPath();
     let previous;
     for (const point of history) {
@@ -554,6 +694,11 @@
       }
       previous = point;
     }
+    chart.strokeStyle = colors.sharpRow;
+    chart.lineWidth = 4;
+    chart.stroke();
+    chart.strokeStyle = colors.mic;
+    chart.lineWidth = 2;
     chart.stroke();
     chart.restore();
   }
@@ -571,49 +716,144 @@
     const both = songPitch !== null && micPitch !== null;
     const cents = both ? Math.round((micPitch - songPitch) * 100) : null;
     const inTune = both && Math.abs(cents) <= IN_TUNE_CENTS;
-    let detail = 'Enable both inputs to compare pitch.';
-    if (song.session?.read && mic.session?.read) detail = 'Waiting for a clear pitch from both inputs.';
+    let detail = '';
     if (both) {
-      const offset = cents === 0 ? '0¢' : `${Math.abs(cents)}¢ ${cents > 0 ? 'sharp' : 'flat'}`;
-      detail = inTune ? `In tune · ${offset}` : `${offset} against the song`;
+      const offset = cents === 0 ? '0¢' : cents > 0 ? `+${cents}¢` : `−${Math.abs(cents)}¢`;
+      const tuning = inTune
+        ? localize('In tune', 'Juste')
+        : cents > 0
+          ? localize('Sharp', 'Trop haut')
+          : localize('Flat', 'Trop bas');
+      detail = `${tuning} · ${offset}`;
     }
     setText(comparison, detail);
     comparison.toggleAttribute('data-in-tune', inTune);
-    drawChart(now);
+    const notice = [inputNotice(song), inputNotice(mic)].filter(Boolean).join(' ');
+    const showMiniNotice = host.hidden || (noticeSurface === miniNotice && miniIsOpen());
+    setText(dockNotice, showMiniNotice ? '' : notice);
+    setText(miniNotice, showMiniNotice ? notice : '');
+    if (!host.hidden) {
+      const showChart = Boolean(song.session || mic.session);
+      empty.hidden = showChart || Boolean(notice);
+      chartRegion.hidden = !showChart;
+      if (showChart && !document.hidden) drawChart(now);
+    }
+    if (!song.session && !mic.session) {
+      clearInterval(timer);
+      timer = undefined;
+    }
+  }
+
+  function setDockOpen(open) {
+    host.hidden = !open;
+    launcher.setAttribute('aria-expanded', String(open));
+    if (!open) details.open = false;
+  }
+
+  function syncTheme() {
+    const theme = pageRoot.dataset.theme;
+    host.dataset.theme = theme === 'light' || theme === 'dark' ? theme : prefersDark.matches ? 'dark' : 'light';
+    const panelStyle = getComputedStyle(panel);
+    chartColors = {
+      ...pitchColors[host.dataset.theme],
+      sharpRow: panelStyle.backgroundColor,
+      naturalRow: getComputedStyle(canvas).backgroundColor,
+      grid: panelStyle.borderTopColor,
+      label: getComputedStyle(empty).color,
+    };
+    if (!host.hidden) drawChart(performance.now());
+  }
+
+  const miniIsOpen = () => mini.isConnected && !mini.parentElement.hidden;
+
+  function syncPanels() {
+    if (host.hidden && !miniIsOpen()) {
+      clearInterval(timer);
+      timer = undefined;
+      releaseInput(song);
+      releaseInput(mic);
+      history.length = 0;
+      return;
+    }
+    tick();
+    if (song.session || mic.session) timer ??= setInterval(tick, SAMPLE_MS);
+  }
+
+  function mountControls() {
+    const player = document.querySelector(PLAYER);
+    host.toggleAttribute('data-full-player', Boolean(player?.querySelector('.player-lyrics-full')));
+    if (!launcher.isConnected) {
+      const queue = player?.querySelector('[data-testid="queue_list_button"]');
+      const anchor = queue ?? player?.querySelector('[data-testid="lyrics_button"], [data-testid^="volume_button_"]');
+      anchor?.before(launcher);
+    }
+    const miniPanel = document.querySelector('[data-deezer-pitch-slot]');
+    if (miniPanel && mini.parentElement !== miniPanel) {
+      miniPanel.append(mini);
+      syncPanels();
+    }
   }
 
   function closePanel() {
-    clearInterval(timer);
-    releaseInput(song);
-    releaseInput(mic);
-    history.length = 0;
-    panel.hidden = true;
-    launcher.hidden = false;
-    launcher.setAttribute('aria-expanded', 'false');
+    setDockOpen(false);
+    syncPanels();
+    launcher.focus();
   }
 
   launcher.addEventListener('click', () => {
-    panel.hidden = false;
-    launcher.hidden = true;
-    launcher.setAttribute('aria-expanded', 'true');
-    tick();
-    timer = setInterval(tick, SAMPLE_MS);
-    song.toggle.focus();
+    if (!host.hidden) {
+      closePanel();
+      return;
+    }
+    setDockOpen(true);
+    if (compact.matches) document.dispatchEvent(new Event('deezer-pitch:open'));
+    syncPanels();
+    song.controls[0].focus();
   });
-  close.addEventListener('click', () => {
-    closePanel();
-    launcher.focus();
+  document.addEventListener('deezer-mini-lyrics:visibility', () => {
+    mountControls();
+    if (compact.matches && miniIsOpen()) setDockOpen(false);
+    syncPanels();
   });
-  panel.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      close.click();
+  compact.addEventListener('change', () => {
+    if (compact.matches && miniIsOpen() && !host.hidden) {
+      setDockOpen(false);
+      syncPanels();
     }
   });
-  panel.addEventListener('click', () => {
-    if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  close.addEventListener('click', closePanel);
+  panel.addEventListener('keyup', (event) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      closePanel();
+    }
   });
-  song.toggle.addEventListener('click', () => toggleInput(song));
-  mic.toggle.addEventListener('click', () => toggleInput(mic));
-  window.addEventListener('pagehide', closePanel);
+  for (const input of [song, mic]) {
+    for (const control of input.controls) {
+      control.addEventListener('click', () => {
+        noticeSurface = control.getRootNode() === root ? dockNotice : miniNotice;
+        void toggleInput(input).finally(syncPanels);
+        syncPanels();
+      });
+    }
+  }
+  for (const surface of [panel, mini]) {
+    surface.addEventListener('click', () => {
+      if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+    });
+  }
+  window.addEventListener('pagehide', () => {
+    releaseInput(song);
+    releaseInput(mic);
+    history.length = 0;
+    syncPanels();
+  });
+  syncTheme();
+  prefersDark.addEventListener('change', syncTheme);
+  new MutationObserver(syncTheme).observe(pageRoot, {
+    attributes: true,
+    attributeFilter: ['data-theme', 'style', 'class'],
+  });
+  mountControls();
+  new MutationObserver(mountControls).observe(document.body, { childList: true, subtree: true });
 })();
