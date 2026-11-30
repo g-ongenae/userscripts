@@ -135,6 +135,19 @@ files. Where the page has no README (a repository or directory without one, a
 
 ## Google
 
+### [`google/maps-compare-routes.user.js`](../userscripts/google/maps-compare-routes.user.js)
+
+Adds **Compare routes** to Google Maps on `google.com` and `google.fr`. Enter a
+starting point and two destinations, choose one travel mode, and click **Open
+both routes**. Maps displays the first route in the current tab and the second
+in a new tab. If the browser blocks the new tab, the panel shows links to both
+routes. Put the tabs side by side to compare the distance and estimated time.
+
+The script uses regular Google Maps directions links and needs no API key. For
+a future departure or arrival time, set the same time in each Maps tab. To try
+the script locally, paste its source into a new script in your userscript
+manager and save it.
+
 ### [`google/meet-float-controls.user.js`](../userscripts/google/meet-float-controls.user.js)
 
 Gives the videos the whole window in a Google Meet call: the tiles stretch over
