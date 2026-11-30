@@ -2,11 +2,13 @@
 // @name         Deezer — Pitch monitor
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.0
+// @version      1.0.1
 // @description  Shows the song’s estimated pitch and your microphone pitch on a live chart, with a sharp or flat comparison in cents.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/deezer/pitch-monitor.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @updateURL    https://update.greasyfork.org/scripts/608349.meta.js
+// @downloadURL  https://update.greasyfork.org/scripts/608349.user.js
 // @match        https://www.deezer.com/*
 // @match        https://deezer.com/*
 // @run-at       document-idle

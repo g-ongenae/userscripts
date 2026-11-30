@@ -4,7 +4,7 @@ Userscripts that declutter, add keyboard shortcuts, or extend the sites I use
 every day, including À portée de tram, GitHub, Google Maps, Meet and Slides,
 LinkedIn, Slack, YouTube, Twitch, Reddit, Hacker News, Deezer, Demonic Scans and Jinka.
 
-Each script is a single file with no dependencies and `@grant none`. Most are
+Each script is a single file with no dependencies and `@grant none`. They are
 published on [Greasy Fork](https://greasyfork.org/en/users/1663163-guillaume-ongenae).
 
 ## Install
@@ -13,8 +13,7 @@ published on [Greasy Fork](https://greasyfork.org/en/users/1663163-guillaume-ong
    [Violentmonkey](https://violentmonkey.github.io) (Firefox, Chrome, Edge, and
    Firefox for Android) or [Tampermonkey](https://www.tampermonkey.net).
 2. Click a script's **Install** link below. The manager shows the script's
-   header and asks you to confirm. For Deezer Pitch Monitor, open the linked source and
-   paste it into a new script in your manager.
+   header and asks you to confirm.
 
 The manager checks each script’s source for a higher `@version`.
 
@@ -22,7 +21,7 @@ The manager checks each script’s source for a higher `@version`.
 | --- | --- | --- |
 | À portée de tram | [Comparer les destinations](https://greasyfork.org/en/scripts/607980-%C3%A0-port%C3%A9e-de-tram-comparer-les-destinations) — color each point on any city map by its longest transit time to a selected destination | [Install](https://update.greasyfork.org/scripts/607980.user.js) |
 | Deezer | [Mini lyrics](https://greasyfork.org/en/scripts/608323-deezer-mini-lyrics) — synced lyrics and song details for Firefox Mini Window | [Install](https://update.greasyfork.org/scripts/608323.user.js) |
-| Deezer | Pitch monitor — compare the song’s estimated note with your voice on a live chart | [Copy into your userscript manager](userscripts/deezer/pitch-monitor.user.js) |
+| Deezer | [Pitch monitor](https://greasyfork.org/en/scripts/608349-deezer-pitch-monitor) — compare the song’s estimated note with your voice on a live chart | [Install](https://update.greasyfork.org/scripts/608349.user.js) |
 | Demonic Scans | [Favorites](https://greasyfork.org/en/scripts/606012-demonic-scans-favorites) — a favorites list without an account, made for a phone | [Install](https://update.greasyfork.org/scripts/606012.user.js) |
 | GitHub | Find active forks — an **Active forks** button in repository headers | [Install](https://raw.githubusercontent.com/g-ongenae/userscripts/main/userscripts/github/find-active-forks.user.js) ¹ |
 | GitHub | [Fold comments](https://greasyfork.org/en/scripts/604905-github-fold-comments) — fold reviews and comments of pull requests and issues | [Install](https://update.greasyfork.org/scripts/604905.user.js) |
