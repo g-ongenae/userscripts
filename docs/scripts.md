@@ -25,13 +25,16 @@ contours appear.
 
 ### [`deezer/mini-lyrics.user.js`](../userscripts/deezer/mini-lyrics.user.js)
 
-Start a song and click **Mini lyrics** (**Mini-paroles** in French) in the
-Deezer player. The panel shows the title, artist, album, cover, and lyrics.
+Start a song and click the **Mini lyrics** icon (**Mini-paroles** in French)
+in the Deezer player. The panel shows the title, artist, album, cover, and lyrics.
 Timed lyrics highlight and scroll to the current line. Plain lyrics can be
 scrolled by hand. The panel follows the player when a new song starts.
 Use the controls below the track details to go to the previous or next track,
 play or pause, add or remove the current track from your favorites, and adjust
 the volume.
+
+With Pitch monitor installed, use **Song** and **Voice** at the bottom of Mini
+lyrics to start or stop pitch analysis and see both notes as you sing.
 
 In Firefox, open **Mini Window**, choose **Move selection**, and drag around
 the panel. Confirm with **Move to Mini Window**. Use **Put tab back** to
@@ -40,12 +43,13 @@ return to Deezer, then click **Mini lyrics** again to hide the panel.
 
 ### [`deezer/pitch-monitor.user.js`](../userscripts/deezer/pitch-monitor.user.js)
 
-Open **Pitch monitor** above the Deezer player. In Firefox, click **Analyze song**
-and play a track. In desktop Chrome or Edge, click **Share tab**, select the
-Deezer tab, and turn on tab audio in the browser’s picker.
+Click the **Pitch monitor** waveform icon in the Deezer player. In Firefox,
+click **Song** and play a track. In desktop Chrome or Edge, click **Song**,
+select the Deezer tab, and turn on tab audio in the browser’s picker.
+The chart sits on the cover-art side when Deezer’s full-screen lyrics are open.
 
-Click **Enable mic** to add your voice. Headphones keep the song out of
-the microphone.
+Click **Voice** to add your microphone. Headphones keep the song out of
+the microphone. Use the info icon for input details.
 
 The amber bands show up to eight seconds of estimated song notes. The teal
 line shows your voice. With both inputs active, the readout shows how many
@@ -54,8 +58,8 @@ to 20 cents as in tune. The comparison includes the octave.
 
 The song estimate follows the dominant pitch in the full mix. An instrument
 can take over the reading, and noisy passages or dense chords can leave gaps.
-The browser processes audio locally. Each input can be stopped on its own,
-and closing the panel stops both.
+The browser processes audio locally. Click either input again to stop it.
+Closing the last open userscript panel stops both inputs.
 
 ## Demonic Scans
 

@@ -2,7 +2,7 @@
 // @name         Deezer — Mini lyrics
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.3.1
+// @version      1.4.0
 // @description  Shows synced lyrics and playback controls in a compact panel you can select for Firefox Mini Window.
 // @description:fr Affiche les paroles synchronisées et les commandes de lecture dans un panneau à sélectionner pour la mini-fenêtre de Firefox.
 // @license      MIT
@@ -22,6 +22,7 @@
 
   const PANEL_ID = 'deezer-mini-lyrics';
   const PLAYER = '[data-testid="miniplayer_container"]';
+  const PITCH_TOGGLE = '#deezer-pitch-monitor-toggle';
   const UPDATE_MS = 200;
   const LOAD_TIMEOUT_MS = 10000;
   const page = window.wrappedJSObject ?? window;
@@ -29,6 +30,7 @@
     ? {
         panel: 'Mini-paroles',
         lyrics: 'Paroles',
+        close: 'Fermer les mini-paroles',
         previous: 'Titre précédent',
         play: 'Lire',
         pause: 'Pause',
@@ -45,6 +47,7 @@
     : {
         panel: 'Mini lyrics',
         lyrics: 'Lyrics',
+        close: 'Close mini lyrics',
         previous: 'Previous track',
         play: 'Play',
         pause: 'Pause',
@@ -59,20 +62,26 @@
         failed: 'Could not load lyrics. Close and reopen the panel to try again.',
       };
 
+  const icon = (path) =>
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+
   const style = document.createElement('style');
   style.textContent = `
     #${PANEL_ID}, #${PANEL_ID}-toggle {
-      --mini-lyrics-text: light-dark(#211829, #f7f2fa);
-      --mini-lyrics-highlight: light-dark(#eadcf7, #38284a);
+      --mini-lyrics-highlight: var(--tempo-colors-background-neutral-secondary-selected, light-dark(#eadcf7, #38284a));
+      --mini-lyrics-hover: var(--tempo-colors-background-neutral-secondary-hovered, light-dark(#eee9f2, #302d33));
+      --mini-lyrics-accent: var(--tempo-colors-text-neutral-primary-selected, light-dark(#7012ab, #c689ff));
+      --mini-lyrics-focus: var(--tempo-colors-border-neutral-primary-focused, var(--mini-lyrics-accent));
+      color-scheme: light dark;
     }
     :root[data-theme="light"] :is(#${PANEL_ID}, #${PANEL_ID}-toggle) { color-scheme: light; }
     :root[data-theme="dark"] :is(#${PANEL_ID}, #${PANEL_ID}-toggle) { color-scheme: dark; }
     #${PANEL_ID} {
       all: initial;
-      --mini-lyrics-border: light-dark(#d5c9df, #49424f);
-      --mini-lyrics-surface: light-dark(#f5effa, #231e2b);
-      --mini-lyrics-secondary: light-dark(#5c4d69, #ccc2d5);
-      --mini-lyrics-accent: light-dark(#7041a0, #d9baff);
+      --mini-lyrics-border: var(--divider-secondary, light-dark(#e4dfe8, #38343c));
+      --mini-lyrics-surface: var(--tempo-colors-background-neutral-primary-default, light-dark(#fff, #161417));
+      --mini-lyrics-secondary: var(--tempo-colors-text-neutral-secondary-default, light-dark(#59515f, #a9a4af));
       box-sizing: border-box;
       /* Firefox preserves the layout viewport when it frames a selection. */
       position: fixed;
@@ -81,15 +90,15 @@
       margin-inline: auto;
       inline-size: min(370px, calc(100% - 32px));
       block-size: min(430px, 63vh);
-      z-index: 1000;
+      z-index: 900;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       border: 1px solid var(--mini-lyrics-border);
       border-radius: 12px;
-      background: light-dark(#fff, #17141c);
-      color: var(--mini-lyrics-text);
-      font: 16px/1.4 system-ui, sans-serif;
+      background: var(--mini-lyrics-surface);
+      color: var(--tempo-colors-text-neutral-primary-default, light-dark(#17121d, #f8f6fa));
+      font: 16px/1.4 var(--tempo-fonts-body-default-regular, system-ui, sans-serif);
       color-scheme: light dark;
       box-shadow: 0 8px 24px light-dark(#21182929, #0005);
     }
@@ -98,14 +107,12 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--mini-lyrics-border);
-      background: var(--mini-lyrics-surface);
+      padding: 10px 12px 4px;
     }
     #${PANEL_ID} img {
       flex: none;
-      inline-size: 48px;
-      block-size: 48px;
+      inline-size: 40px;
+      block-size: 40px;
       object-fit: cover;
       border-radius: 6px;
     }
@@ -116,36 +123,31 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    #${PANEL_ID} h2 { font: 700 17px/1.3 system-ui, sans-serif; }
+    #${PANEL_ID} h2 { font-size: 16px; font-weight: 700; line-height: 1.25; }
     #${PANEL_ID} .details { color: var(--mini-lyrics-secondary); font-size: 12px; }
     #${PANEL_ID} .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px 12px;
-      padding: 8px 16px;
+      padding: 2px 12px 6px;
       border-bottom: 1px solid var(--mini-lyrics-border);
-      background: var(--mini-lyrics-surface);
     }
     #${PANEL_ID} .track-controls { display: flex; gap: 4px; }
-    #${PANEL_ID} .controls button {
-      display: grid;
-      place-items: center;
-      inline-size: 34px;
-      block-size: 34px;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: inherit;
-      font: 20px/1 system-ui, sans-serif;
-      cursor: pointer;
+    #${PANEL_ID}-toggle, #${PANEL_ID} :is(.controls button, .close) {
+      box-sizing: border-box;
+      display: inline-grid; place-items: center;
+      inline-size: 32px; block-size: 32px; flex: none;
+      padding: 0; border: 0; border-radius: 50%;
+      color: inherit; background: transparent; cursor: pointer;
     }
-    #${PANEL_ID} .controls button:hover:not(:disabled) { background: var(--mini-lyrics-highlight); }
+    #${PANEL_ID}-toggle:hover, #${PANEL_ID} button:hover:not(:disabled) { background: var(--mini-lyrics-hover); }
+    #${PANEL_ID}-toggle[aria-expanded="true"] { color: var(--mini-lyrics-accent); }
+    #${PANEL_ID}-toggle:focus-visible, #${PANEL_ID} :focus-visible {
+      outline: 2px solid var(--mini-lyrics-focus); outline-offset: 2px;
+    }
     #${PANEL_ID} .controls button[aria-pressed="true"] { color: light-dark(#a52553, #ff9ab9); }
     #${PANEL_ID} .controls button:disabled { opacity: 0.45; cursor: default; }
-    #${PANEL_ID} .controls :focus-visible { outline: 2px solid var(--mini-lyrics-accent); outline-offset: 1px; }
     #${PANEL_ID} .controls .volume-toggle { margin-inline-start: auto; }
     #${PANEL_ID} .volume {
       flex: 1 1 100%;
@@ -165,10 +167,11 @@
       position: relative;
       flex: 1;
       min-block-size: 0;
-      padding: 12px 16px;
+      padding: 12px 16px 16px;
       overflow-y: auto;
       overflow-anchor: none;
       overscroll-behavior: contain;
+      mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
     }
     #${PANEL_ID} .lyrics:focus-visible { outline: 2px solid var(--mini-lyrics-accent); outline-offset: -3px; }
     #${PANEL_ID} .lyrics p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -176,32 +179,17 @@
     #${PANEL_ID} .lyrics [aria-current="true"] {
       border-radius: 6px;
       background: var(--mini-lyrics-highlight);
-      color: light-dark(#49266b, #eddcff);
+      color: var(--mini-lyrics-accent);
     }
     #${PANEL_ID} .lyrics :is(.message, .credits) { color: var(--mini-lyrics-secondary); font-size: 13px; }
     #${PANEL_ID} .lyrics .credits { padding: 12px 8px 0; }
-    #${PANEL_ID}-toggle {
-      flex: none;
-      padding: 6px 8px;
-      border: 1px solid currentColor;
-      border-radius: 6px;
-      background: transparent;
-      color: inherit;
-      font: 600 12px/1.2 system-ui, sans-serif;
-      color-scheme: light dark;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    #${PANEL_ID}-toggle:is(:hover, [aria-pressed="true"]) {
-      color: var(--mini-lyrics-text);
-      background: var(--mini-lyrics-highlight);
-    }
   `;
   document.head.append(style);
 
   const panel = document.createElement('section');
   panel.id = PANEL_ID;
   panel.setAttribute('aria-label', labels.panel);
+  panel.setAttribute('data-deezer-pitch-slot', '');
   panel.hidden = true;
 
   const header = document.createElement('header');
@@ -214,20 +202,37 @@
   const details = document.createElement('p');
   details.className = 'details';
   songInfo.append(title, details);
-  header.append(cover, songInfo);
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'close';
+  close.title = labels.close;
+  close.setAttribute('aria-label', labels.close);
+  close.innerHTML = icon('<path d="m6 6 12 12M18 6 6 18"/>');
+  header.append(cover, songInfo, close);
 
   const controls = document.createElement('div');
   controls.className = 'controls';
   const trackControls = document.createElement('div');
   trackControls.className = 'track-controls';
-  const previous = addPlayerButton('⏮︎', labels.previous, 'button[data-testid="previous_track_button"]');
+  const playIcon = '<path fill="currentColor" stroke="none" d="M9 5v14l11-7z"/>';
+  const pauseIcon = '<path d="M9 6v12m6-12v12" stroke-width="3"/>';
+  const heart = '<path d="M12 20s-8-4.7-8-10a4.2 4.2 0 0 1 8-1.6A4.2 4.2 0 0 1 20 10c0 5.3-8 10-8 10z"/>';
+  const previous = addPlayerButton(
+    '<path d="M6 6v12m11 0-9-6 9-6z"/>',
+    labels.previous,
+    'button[data-testid="previous_track_button"]',
+  );
   const play = addPlayerButton(
-    '▶︎',
+    playIcon,
     labels.play,
     'button[data-testid^="play_button_"], button[data-testid="play_button"]',
   );
-  const next = addPlayerButton('⏭︎', labels.next, 'button[data-testid="next_track_button"]');
-  const favorite = addPlayerButton('♡', labels.favorite, 'button[data-testid^="add_to_favorite_button_"]');
+  const next = addPlayerButton(
+    '<path d="M18 6v12M7 6l9 6-9 6z"/>',
+    labels.next,
+    'button[data-testid="next_track_button"]',
+  );
+  const favorite = addPlayerButton(heart, labels.favorite, 'button[data-testid^="add_to_favorite_button_"]');
   const playerButtons = [previous, play, next, favorite];
   favorite.button.setAttribute('aria-pressed', 'false');
   favorite.button.title = labels.like;
@@ -235,7 +240,7 @@
   const volumeToggle = document.createElement('button');
   volumeToggle.type = 'button';
   volumeToggle.className = 'volume-toggle';
-  volumeToggle.textContent = '🔊';
+  volumeToggle.innerHTML = icon('<path d="M4 9h4l4-4v14l-4-4H4zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>');
   volumeToggle.title = labels.volume;
   volumeToggle.setAttribute('aria-label', labels.volume);
   volumeToggle.setAttribute('aria-controls', `${PANEL_ID}-volume`);
@@ -270,9 +275,11 @@
   const toggle = document.createElement('button');
   toggle.id = `${PANEL_ID}-toggle`;
   toggle.type = 'button';
-  toggle.textContent = labels.panel;
+  toggle.innerHTML = icon('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10m-10 4h7"/>');
+  toggle.title = labels.panel;
+  toggle.setAttribute('aria-label', labels.panel);
   toggle.setAttribute('aria-controls', PANEL_ID);
-  toggle.setAttribute('aria-pressed', 'false');
+  toggle.setAttribute('aria-expanded', 'false');
 
   function setVolumeExpanded(expanded) {
     volumeLabel.hidden = !expanded;
@@ -283,10 +290,10 @@
     return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
   }
 
-  function addPlayerButton(icon, label, selector) {
+  function addPlayerButton(path, label, selector) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = icon;
+    button.innerHTML = icon(path);
     button.title = label;
     button.setAttribute('aria-label', label);
     button.disabled = true;
@@ -307,14 +314,14 @@
         const playing = hasSong && nativeButton?.dataset.testid === 'play_button_pause';
         const label = playing ? labels.pause : labels.play;
         if (control.button.title !== label) {
-          control.button.textContent = playing ? '⏸︎' : '▶︎';
+          control.button.innerHTML = icon(playing ? pauseIcon : playIcon);
           control.button.title = label;
           control.button.setAttribute('aria-label', label);
         }
       } else if (control === favorite) {
         const liked = hasSong && nativeButton?.dataset.testid === 'add_to_favorite_button_on';
         if (control.button.getAttribute('aria-pressed') !== String(liked)) {
-          control.button.textContent = liked ? '♥' : '♡';
+          control.button.querySelector('path').setAttribute('fill', liked ? 'currentColor' : 'none');
           control.button.title = liked ? labels.unlike : labels.like;
           control.button.setAttribute('aria-pressed', String(liked));
         }
@@ -329,7 +336,10 @@
   function mountToggle() {
     if (toggle.isConnected) return;
     const player = document.querySelector(PLAYER);
-    const anchor = player?.querySelector('[data-testid="lyrics_button"], [data-testid="queue_list_button"]');
+    const anchor =
+      player?.querySelector(PITCH_TOGGLE) ??
+      player?.querySelector('[data-testid="queue_list_button"]') ??
+      player?.querySelector('[data-testid="lyrics_button"], [data-testid^="volume_button_"]');
     anchor?.before(toggle);
   }
 
@@ -510,18 +520,33 @@
     if (timedLines.length) followPlayback(player.getPosition?.());
   }
 
-  toggle.addEventListener('click', () => {
-    panel.hidden = !panel.hidden;
-    toggle.setAttribute('aria-pressed', String(!panel.hidden));
-    if (panel.hidden) {
-      setVolumeExpanded(false);
-      clearInterval(timer);
-    } else {
+  function setOpen(open) {
+    if (open === !panel.hidden) return;
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    document.dispatchEvent(new Event('deezer-mini-lyrics:visibility'));
+    if (open) {
       trackKey = undefined;
       update();
       timer = setInterval(update, UPDATE_MS);
+    } else {
+      setVolumeExpanded(false);
+      clearInterval(timer);
+    }
+  }
+
+  toggle.addEventListener('click', () => setOpen(panel.hidden));
+  close.addEventListener('click', () => {
+    setOpen(false);
+    toggle.focus();
+  });
+  panel.addEventListener('keyup', (event) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      close.click();
     }
   });
+  document.addEventListener('deezer-pitch:open', () => setOpen(false));
 
   mountToggle();
   new MutationObserver(mountToggle).observe(document.body, { childList: true, subtree: true });
