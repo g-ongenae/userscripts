@@ -2,7 +2,7 @@
 // @name         Deezer — Pitch monitor
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.2
+// @version      1.1.0
 // @description  Shows the song’s estimated pitch and your microphone pitch on a live chart, with a sharp or flat comparison in cents.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/deezer/pitch-monitor.user.js
@@ -11,13 +11,19 @@
 // @downloadURL  https://update.greasyfork.org/scripts/608349.user.js
 // @match        https://www.deezer.com/*
 // @match        https://deezer.com/*
-// @run-at       document-idle
+// @run-at       document-start
 // @noframes
 // @grant        none
 // ==/UserScript==
 
-(() => {
+(async () => {
   'use strict';
+
+  const capturePlayerAudio = typeof HTMLMediaElement.prototype.mozCaptureStream === 'function';
+  const playerAudio = capturePlayerAudio ? watchPlayerAudio() : null;
+  if (document.readyState === 'loading') {
+    await new Promise((resolve) => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+  }
 
   const HISTORY_MS = 8000;
   const SAMPLE_MS = 40;
@@ -40,6 +46,41 @@
     song: '#874600',
     mic: '#00635b',
   };
+
+  function watchPlayerAudio() {
+    // Deezer sets src on detached audio elements, so their playing events
+    // never reach the document. Observe them before the player starts.
+    const page = window.wrappedJSObject ?? window;
+    const source = Object.getOwnPropertyDescriptor(page.HTMLMediaElement.prototype, 'src');
+    const watched = new WeakSet();
+    const previewCors = new WeakSet();
+    let active;
+    function setSource(value) {
+      if (!watched.has(this)) {
+        watched.add(this);
+        EventTarget.prototype.addEventListener.call(this, 'playing', (event) => {
+          active = event.currentTarget;
+        });
+      }
+
+      // Firefox silences analysis of cross-origin media loaded without CORS.
+      // Deezer's public preview CDN supports anonymous CORS.
+      if (typeof value === 'string' && value.startsWith('https://cdnt-preview.dzcdn.net/')) {
+        if (this.crossOrigin === null) {
+          this.crossOrigin = 'anonymous';
+          previewCors.add(this);
+        }
+      } else if (previewCors.delete(this) && this.crossOrigin === 'anonymous') {
+        this.crossOrigin = null;
+      }
+      source.set.call(this, value);
+    }
+    Object.defineProperty(page.HTMLAudioElement.prototype, 'src', {
+      ...source,
+      set: page !== window && typeof exportFunction === 'function' ? exportFunction(setSource, page) : setSource,
+    });
+    return () => active;
+  }
 
   function noteName(note) {
     return NOTE_NAMES[note % 12] + (Math.floor(note / 12) - 1);
@@ -197,7 +238,7 @@
         <div class="source">
           <h3 id="song-label">Song estimate</h3>
           <output class="note" id="song-note" aria-labelledby="song-label" aria-live="off">—</output>
-          <button id="song-toggle" type="button" aria-describedby="song-status">Share tab</button>
+          <button id="song-toggle" type="button" aria-describedby="song-status"></button>
           <p class="status" id="song-status"></p>
         </div>
         <div class="source">
@@ -230,9 +271,9 @@
     toggle: byId('song-toggle'),
     output: byId('song-note'),
     status: byId('song-status'),
-    startLabel: 'Share tab',
-    stopLabel: 'Stop tab audio',
-    hint: 'Select this Deezer tab and turn on tab audio.',
+    startLabel: capturePlayerAudio ? 'Analyze song' : 'Share tab',
+    stopLabel: capturePlayerAudio ? 'Stop song' : 'Stop tab audio',
+    hint: capturePlayerAudio ? 'Play a song on Deezer.' : 'Select this Deezer tab and turn on tab audio.',
     request: () =>
       navigator.mediaDevices.getDisplayMedia({
         video: { displaySurface: 'browser' },
@@ -245,7 +286,7 @@
     highPass: 140,
     minHz: 82,
     clarity: 0.65,
-    quietStatus: 'Play a song in the shared tab.',
+    quietStatus: capturePlayerAudio ? 'Waiting for song audio.' : 'Play a song in the shared tab.',
     noPitchStatus: 'No clear pitch in the mix.',
     pitchStatus: 'Dominant pitch in the mix',
   };
@@ -272,12 +313,17 @@
     if (element.textContent !== text) element.textContent = text;
   }
 
+  function disconnectAudio(session) {
+    session.disconnect?.();
+    session.stream?.getTracks().forEach((track) => track.stop());
+    session.disconnect = session.stream = session.track = session.read = null;
+  }
+
   function releaseInput(input, message = '') {
     const session = input.session;
     input.session = null;
     input.message = message;
-    session?.disconnect?.();
-    session?.stream?.getTracks().forEach((track) => track.stop());
+    if (session) disconnectAudio(session);
     if (audioContext && !song.session && !mic.session) {
       audioContext.close().catch(() => {});
       audioContext = null;
@@ -307,6 +353,36 @@
     session.read = () => detect(analyser);
   }
 
+  function readPlayerAudio(session) {
+    const element = playerAudio();
+    const src = element?.currentSrc;
+    if (session.element !== element || session.src !== src) {
+      disconnectAudio(session);
+      session.element = element;
+      session.src = src;
+      song.message = '';
+    }
+    if (!element || element.paused || element.ended || element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+      return null;
+    }
+    if (song.message) return null;
+    try {
+      session.stream ??= (element.captureStream ?? element.mozCaptureStream).call(element);
+      const track = session.stream.getAudioTracks().find((candidate) => candidate.readyState === 'live');
+      if (session.track !== track) {
+        session.disconnect?.();
+        session.read = session.disconnect = null;
+        session.track = track;
+        if (track) prepareAudio(song, session, audioContext, track);
+      }
+      return session.read?.();
+    } catch {
+      disconnectAudio(session);
+      song.message = 'Firefox could not read this song’s audio.';
+      return null;
+    }
+  }
+
   async function toggleInput(input) {
     if (input.session) {
       releaseInput(input);
@@ -316,15 +392,16 @@
     input.session = session;
     input.message = '';
     updateReadout(input, null);
+    const direct = input === song && capturePlayerAudio;
+    const method = input === song ? 'getDisplayMedia' : 'getUserMedia';
+    if (!direct && !navigator.mediaDevices?.[method]) {
+      releaseInput(input, input === song ? 'Use desktop Chrome or Edge for tab audio.' : 'Microphone unavailable.');
+      return;
+    }
     try {
-      const method = input === song ? 'getDisplayMedia' : 'getUserMedia';
-      if (!navigator.mediaDevices?.[method]) {
-        releaseInput(input, input === song ? 'Use desktop Chrome or Edge for tab audio.' : 'Microphone unavailable.');
-        return;
-      }
-
       const context = (audioContext ??= new AudioContext());
       context.resume().catch(() => {});
+      if (direct) return;
       const stream = await input.request();
       if (input.session !== session) {
         stream.getTracks().forEach((track) => track.stop());
@@ -352,14 +429,18 @@
       prepareAudio(input, session, context, track);
     } catch (error) {
       if (input.session !== session) return;
-      const message =
-        error.name === 'NotAllowedError'
-          ? input === song
-            ? 'Tab sharing was canceled or blocked.'
-            : 'Microphone access was canceled or blocked.'
-          : input === song
-            ? 'Could not start tab audio. Try desktop Chrome or Edge.'
-            : 'Could not open the microphone.';
+      let message = 'Could not start song analysis.';
+      if (!direct) {
+        const blocked = error.name === 'NotAllowedError';
+        message =
+          input === song
+            ? blocked
+              ? 'Tab sharing was canceled or blocked.'
+              : 'Could not start tab audio. Try desktop Chrome or Edge.'
+            : blocked
+              ? 'Microphone access was canceled or blocked.'
+              : 'Could not open the microphone.';
+      }
       releaseInput(input, message);
     }
   }
@@ -368,19 +449,19 @@
     const { session } = input;
     const pitch = reading?.pitch ?? null;
     setText(input.output, pitch === null ? '—' : noteName(Math.round(pitch)));
-    setText(input.toggle, session ? (session.read ? input.stopLabel : 'Cancel') : input.startLabel);
+    const direct = input === song && capturePlayerAudio;
+    setText(input.toggle, session ? (session.read || direct ? input.stopLabel : 'Cancel') : input.startLabel);
     let status = input.message || input.hint;
-    if (session?.read) {
-      status = 'Click the panel to resume audio.';
-      if (reading) {
-        status = reading.quiet ? input.quietStatus : input.noPitchStatus;
-        if (pitch !== null) {
-          const hz = (440 * 2 ** ((pitch - 69) / 12)).toFixed(1);
-          status = `${hz} Hz · ${input.pitchStatus}`;
-        }
+    if (reading) {
+      status = reading.quiet ? input.quietStatus : input.noPitchStatus;
+      if (pitch !== null) {
+        const hz = (440 * 2 ** ((pitch - 69) / 12)).toFixed(1);
+        status = `${hz} Hz · ${input.pitchStatus}`;
       }
+    } else if (session && (direct ? audioContext?.state === 'suspended' : session.read)) {
+      status = 'Click the panel to resume audio.';
     } else if (session) {
-      status = input === song ? input.hint : 'Allow microphone access in the browser.';
+      if (input === mic) status = 'Allow microphone access in the browser.';
     }
     setText(input.status, status);
     return pitch;
@@ -480,7 +561,9 @@
   function tick() {
     const now = performance.now();
     const running = audioContext?.state === 'running';
-    const songPitch = updateReadout(song, running ? song.session?.read?.() : null);
+    const songReading =
+      running && song.session ? (capturePlayerAudio ? readPlayerAudio(song.session) : song.session.read?.()) : null;
+    const songPitch = updateReadout(song, songReading);
     const micPitch = updateReadout(mic, running ? mic.session?.read?.() : null);
     if (song.session?.read || mic.session?.read) history.push({ time: now, song: songPitch, mic: micPitch });
     while (history.length && history[0].time < now - HISTORY_MS) history.shift();

@@ -40,9 +40,11 @@ return to Deezer, then click **Mini lyrics** again to hide the panel.
 
 ### [`deezer/pitch-monitor.user.js`](../userscripts/deezer/pitch-monitor.user.js)
 
-Open **Pitch monitor** above the Deezer player in desktop Chrome or Edge.
-Click **Share tab**, select the Deezer tab, and turn on tab audio in the browser’s
-picker. Click **Enable mic** to add your voice. Headphones keep the song out of
+Open **Pitch monitor** above the Deezer player. In Firefox, click **Analyze song**
+and play a track. In desktop Chrome or Edge, click **Share tab**, select the
+Deezer tab, and turn on tab audio in the browser’s picker.
+
+Click **Enable mic** to add your voice. Headphones keep the song out of
 the microphone.
 
 The amber bands show up to eight seconds of estimated song notes. The teal
