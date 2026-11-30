@@ -2,7 +2,7 @@
 // @name         Deezer — Pitch monitor
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.1
+// @version      1.0.2
 // @description  Shows the song’s estimated pitch and your microphone pitch on a live chart, with a sharp or flat comparison in cents.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/deezer/pitch-monitor.user.js
@@ -23,8 +23,23 @@
   const SAMPLE_MS = 40;
   const IN_TUNE_CENTS = 20;
   const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-  const SONG_COLOR = '#ffbc71';
-  const MIC_COLOR = '#87e7db';
+  const LIGHT_SCHEME = '(prefers-color-scheme: light)';
+  const darkChart = {
+    sharpRow: '#19151f',
+    naturalRow: '#231e2a',
+    label: '#d3c7db',
+    grid: '#514559',
+    song: '#ffbc71',
+    mic: '#87e7db',
+  };
+  const lightChart = {
+    sharpRow: '#f8f4fa',
+    naturalRow: '#eee7f2',
+    label: '#5c4d69',
+    grid: '#b2a5bb',
+    song: '#874600',
+    mic: '#00635b',
+  };
 
   function noteName(note) {
     return NOTE_NAMES[note % 12] + (Math.floor(note / 12) - 1);
@@ -102,28 +117,60 @@
         all: initial; position: fixed; z-index: 2147483647;
         inset-inline-end: max(14px, env(safe-area-inset-right));
         bottom: max(94px, calc(82px + env(safe-area-inset-bottom)));
-        font: 14px/1.35 system-ui, sans-serif; color: #f7f1f8; color-scheme: dark;
+        font: 14px/1.35 system-ui, sans-serif; color: #f7f1f8;
+        color-scheme: dark;
+        --panel: #1d1823;
+        --source: #27212e;
+        --button: #302939;
+        --button-hover: #44364f;
+        --border: #55495e;
+        --focus: #f4caff;
+        --launcher-shadow: #0007;
+        --panel-shadow: #0008;
+        --chart: #17141c;
+        --muted: ${darkChart.label};
+        --comparison: #e2d6e8;
+        --song: ${darkChart.song};
+        --mic: ${darkChart.mic};
+      }
+      @media ${LIGHT_SCHEME} {
+        :host {
+          color: #211829;
+          color-scheme: light;
+          --panel: #fff;
+          --source: #f5effa;
+          --button: #ede4f3;
+          --button-hover: #e2d4eb;
+          --border: #8c7898;
+          --focus: #7041a0;
+          --launcher-shadow: #21182926;
+          --panel-shadow: #21182933;
+          --chart: ${lightChart.sharpRow};
+          --muted: ${lightChart.label};
+          --comparison: #473752;
+          --song: ${lightChart.song};
+          --mic: ${lightChart.mic};
+        }
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
       button {
-        color: inherit; font: inherit; background: #302939; border: 1px solid #55495e;
+        color: inherit; font: inherit; background: var(--button); border: 1px solid var(--border);
         border-radius: 9px; padding: 6px 10px; cursor: pointer; min-height: 32px;
       }
-      button:hover { background: #44364f; }
-      button:focus-visible { outline: 2px solid #f4caff; outline-offset: 3px; }
-      #launcher { border-radius: 20px; box-shadow: 0 4px 18px #0007; font-weight: 650; }
+      button:hover { background: var(--button-hover); }
+      button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+      #launcher { border-radius: 20px; box-shadow: 0 4px 18px var(--launcher-shadow); font-weight: 650; }
       section {
-        --song: ${SONG_COLOR}; --mic: ${MIC_COLOR};
         width: min(460px, calc(100vw - 28px)); max-height: calc(100dvh - 106px);
-        overflow: auto; padding: 14px; border: 1px solid #55495e; border-radius: 16px;
-        background: #1d1823; box-shadow: 0 12px 40px #0008;
+        overflow: auto; padding: 14px; border: 1px solid var(--border); border-radius: 16px;
+        background: var(--panel); box-shadow: 0 12px 40px var(--panel-shadow);
       }
       header, .time { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       h2 { font-size: 17px; margin: 0; font-weight: 700; }
       #close { padding-inline: 9px; }
       .sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
-      .source { background: #27212e; min-width: 0; padding: 9px; border-radius: 10px; }
+      .source { background: var(--source); min-width: 0; padding: 9px; border-radius: 10px; }
       .source h3 { margin: 0; font-size: 13px; font-weight: 650; }
       #song-note, #song-label { color: var(--song); }
       #mic-note, #mic-label { color: var(--mic); }
@@ -131,13 +178,13 @@
         display: block; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums;
         line-height: 1.25; margin: 2px 0 5px;
       }
-      .status { color: #d3c7db; font-size: 12px; margin: 6px 0 0; min-height: 2.7em; }
+      .status { color: var(--muted); font-size: 12px; margin: 6px 0 0; min-height: 2.7em; }
       canvas {
         display: block; width: 100%; height: clamp(105px, 30dvh, 194px);
-        background: #17141c; border-radius: 8px;
+        background: var(--chart); border-radius: 8px;
       }
-      .time { color: #d3c7db; font-size: 11px; margin: 3px 2px 0; }
-      #comparison { font-variant-numeric: tabular-nums; margin: 7px 0 0; color: #e2d6e8; }
+      .time { color: var(--muted); font-size: 11px; margin: 3px 2px 0; }
+      #comparison { font-variant-numeric: tabular-nums; margin: 7px 0 0; color: var(--comparison); }
       #comparison[data-in-tune] { color: var(--mic); }
     </style>
     <button id="launcher" type="button" aria-expanded="false" aria-controls="panel">Pitch monitor</button>
@@ -174,6 +221,7 @@
   const comparison = byId('comparison');
   const canvas = root.querySelector('canvas');
   const chart = canvas.getContext('2d');
+  const prefersLight = window.matchMedia(LIGHT_SCHEME);
   const history = [];
   let audioContext;
   let timer;
@@ -342,6 +390,7 @@
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!chart || !width || !height) return;
+    const colors = prefersLight.matches ? lightChart : darkChart;
     const scale = window.devicePixelRatio || 1;
     const pixelsWide = Math.round(width * scale);
     const pixelsHigh = Math.round(height * scale);
@@ -372,14 +421,14 @@
     chart.textBaseline = 'middle';
     for (let note = low; note <= high; note++) {
       const sharp = NOTE_NAMES[note % 12].includes('♯');
-      chart.fillStyle = sharp ? '#19151f' : '#231e2a';
+      chart.fillStyle = sharp ? colors.sharpRow : colors.naturalRow;
       chart.fillRect(0, y(note + 0.5), width, row);
       if (row >= 13 || note % (row >= 6 ? 3 : 6) === 0) {
-        chart.fillStyle = '#d3c7db';
+        chart.fillStyle = colors.label;
         chart.fillText(noteName(note), 4, y(note));
       }
     }
-    chart.fillStyle = '#514559';
+    chart.fillStyle = colors.grid;
     for (let ms = 0; ms <= HISTORY_MS; ms += 2000) {
       chart.fillRect(Math.min(width - 1, x(now - ms)), 0, 1, height);
     }
@@ -388,7 +437,7 @@
     chart.beginPath();
     chart.rect(labelWidth + 1, 0, width - labelWidth - 1, height);
     chart.clip();
-    chart.fillStyle = SONG_COLOR;
+    chart.fillStyle = colors.song;
     chart.globalAlpha = 0.76;
     for (let i = 0; i < history.length; i++) {
       const point = history[i];
@@ -403,8 +452,8 @@
     }
 
     chart.globalAlpha = 1;
-    chart.strokeStyle = MIC_COLOR;
-    chart.fillStyle = MIC_COLOR;
+    chart.strokeStyle = colors.mic;
+    chart.fillStyle = colors.mic;
     chart.lineWidth = 1.8;
     chart.lineJoin = 'round';
     chart.beginPath();
