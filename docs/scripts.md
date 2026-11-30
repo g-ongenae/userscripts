@@ -29,6 +29,9 @@ Start a song and click **Mini lyrics** (**Mini-paroles** in French) in the
 Deezer player. The panel shows the title, artist, album, cover, and lyrics.
 Timed lyrics highlight and scroll to the current line. Plain lyrics can be
 scrolled by hand. The panel follows the player when a new song starts.
+Use the controls below the track details to go to the previous or next track,
+play or pause, add or remove the current track from your favorites, and adjust
+the volume.
 
 In Firefox, open **Mini Window**, choose **Move selection**, and drag around
 the panel. Confirm with **Move to Mini Window**. Use **Put tab back** to
