@@ -21,6 +21,20 @@ selected destination in 30 minutes or less. Use **Bus** to include bus routes,
 **Échelle** to adjust the color scale, and **Isochrones** to choose which time
 contours appear.
 
+## Deezer
+
+### [`deezer/mini-lyrics.user.js`](../userscripts/deezer/mini-lyrics.user.js)
+
+Start a song and click **Mini lyrics** (**Mini-paroles** in French) in the
+Deezer player. The panel shows the title, artist, album, cover, and lyrics.
+Timed lyrics highlight and scroll to the current line. Plain lyrics can be
+scrolled by hand. The panel follows the player when a new song starts.
+
+In Firefox, open **Mini Window**, choose **Move selection**, and drag around
+the panel. Confirm with **Move to Mini Window**. Use **Put tab back** to
+return to Deezer, then click **Mini lyrics** again to hide the panel.
+[Firefox Mini Window instructions](https://bugzilla.mozilla.org/show_bug.cgi?id=2090469#c0)
+
 ## Demonic Scans
 
 ### [`demonicscans/favorites.user.js`](../userscripts/demonicscans/favorites.user.js)
