@@ -1,8 +1,8 @@
 # userscripts
 
 Userscripts that declutter, add keyboard shortcuts, or extend the sites I use
-every day, including À portée de tram, GitHub, Google Meet and Slides, LinkedIn,
-Slack, YouTube, Twitch, Reddit, Hacker News, Demonic Scans and Jinka.
+every day, including À portée de tram, GitHub, Google Maps, Meet and Slides,
+LinkedIn, Slack, YouTube, Twitch, Reddit, Hacker News, Demonic Scans and Jinka.
 
 Each script is a single file with no dependencies and `@grant none`. They are
 published on [Greasy Fork](https://greasyfork.org/en/users/1663163-guillaume-ongenae).
@@ -30,6 +30,7 @@ The manager checks each script’s source for a higher `@version`.
 | GitHub | [Hide bots on pull requests](https://greasyfork.org/en/scripts/604910-github-hide-bots-on-pull-requests) — hide bot and AI comments, resolved threads and events | [Install](https://update.greasyfork.org/scripts/604910.user.js) |
 | GitHub | [README tab](https://greasyfork.org/en/scripts/605019-github-readme-tab) — the README in its own tab, Code shows the files only | [Install](https://update.greasyfork.org/scripts/605019.user.js) |
 | GitHub | [Zoom pull request images](https://greasyfork.org/en/scripts/606351-github-zoom-pull-request-images) — image files as thumbnails, hover a picture to see it bigger | [Install](https://update.greasyfork.org/scripts/606351.user.js) |
+| Google Maps | [Compare routes](https://greasyfork.org/en/scripts/608318-google-maps-compare-routes/) — open two trips with the same starting point and travel mode | [Install](https://update.greasyfork.org/scripts/608318.user.js) |
 | Google Meet | [Float call controls](https://greasyfork.org/en/scripts/604911-google-meet-float-call-controls) — videos take the whole window | [Install](https://update.greasyfork.org/scripts/604911.user.js) |
 | Google Meet | [Keyboard shortcuts](https://greasyfork.org/en/scripts/604912-google-meet-keyboard-shortcuts) — chat, mute the call, layouts, reactions… | [Install](https://update.greasyfork.org/scripts/604912.user.js) |
 | Google Slides | [Declutter the editor](https://greasyfork.org/en/scripts/604913-google-slides-declutter-the-editor) — fold the insert rail, close the AI nudge | [Install](https://update.greasyfork.org/scripts/604913.user.js) |
