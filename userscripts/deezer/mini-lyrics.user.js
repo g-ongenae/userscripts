@@ -2,7 +2,7 @@
 // @name         Deezer — Mini lyrics
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.3.0
+// @version      1.3.1
 // @description  Shows synced lyrics and playback controls in a compact panel you can select for Firefox Mini Window.
 // @description:fr Affiche les paroles synchronisées et les commandes de lecture dans un panneau à sélectionner pour la mini-fenêtre de Firefox.
 // @license      MIT
@@ -61,8 +61,18 @@
 
   const style = document.createElement('style');
   style.textContent = `
+    #${PANEL_ID}, #${PANEL_ID}-toggle {
+      --mini-lyrics-text: light-dark(#211829, #f7f2fa);
+      --mini-lyrics-highlight: light-dark(#eadcf7, #38284a);
+    }
+    :root[data-theme="light"] :is(#${PANEL_ID}, #${PANEL_ID}-toggle) { color-scheme: light; }
+    :root[data-theme="dark"] :is(#${PANEL_ID}, #${PANEL_ID}-toggle) { color-scheme: dark; }
     #${PANEL_ID} {
       all: initial;
+      --mini-lyrics-border: light-dark(#d5c9df, #49424f);
+      --mini-lyrics-surface: light-dark(#f5effa, #231e2b);
+      --mini-lyrics-secondary: light-dark(#5c4d69, #ccc2d5);
+      --mini-lyrics-accent: light-dark(#7041a0, #d9baff);
       box-sizing: border-box;
       /* Firefox preserves the layout viewport when it frames a selection. */
       position: fixed;
@@ -75,13 +85,13 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border: 1px solid #49424f;
+      border: 1px solid var(--mini-lyrics-border);
       border-radius: 12px;
-      background: #17141c;
-      color: #f7f2fa;
+      background: light-dark(#fff, #17141c);
+      color: var(--mini-lyrics-text);
       font: 16px/1.4 system-ui, sans-serif;
-      color-scheme: dark;
-      box-shadow: 0 8px 24px #0005;
+      color-scheme: light dark;
+      box-shadow: 0 8px 24px light-dark(#21182929, #0005);
     }
     #${PANEL_ID}[hidden], #${PANEL_ID} [hidden] { display: none; }
     #${PANEL_ID} header {
@@ -89,8 +99,8 @@
       align-items: center;
       gap: 12px;
       padding: 14px 16px;
-      border-bottom: 1px solid #49424f;
-      background: #231e2b;
+      border-bottom: 1px solid var(--mini-lyrics-border);
+      background: var(--mini-lyrics-surface);
     }
     #${PANEL_ID} img {
       flex: none;
@@ -107,15 +117,15 @@
       white-space: nowrap;
     }
     #${PANEL_ID} h2 { font: 700 17px/1.3 system-ui, sans-serif; }
-    #${PANEL_ID} .details { color: #ccc2d5; font-size: 12px; }
+    #${PANEL_ID} .details { color: var(--mini-lyrics-secondary); font-size: 12px; }
     #${PANEL_ID} .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px 12px;
       padding: 8px 16px;
-      border-bottom: 1px solid #49424f;
-      background: #231e2b;
+      border-bottom: 1px solid var(--mini-lyrics-border);
+      background: var(--mini-lyrics-surface);
     }
     #${PANEL_ID} .track-controls { display: flex; gap: 4px; }
     #${PANEL_ID} .controls button {
@@ -132,20 +142,25 @@
       font: 20px/1 system-ui, sans-serif;
       cursor: pointer;
     }
-    #${PANEL_ID} .controls button:hover:not(:disabled) { background: #38284a; }
-    #${PANEL_ID} .controls button[aria-pressed="true"] { color: #ff9ab9; }
+    #${PANEL_ID} .controls button:hover:not(:disabled) { background: var(--mini-lyrics-highlight); }
+    #${PANEL_ID} .controls button[aria-pressed="true"] { color: light-dark(#a52553, #ff9ab9); }
     #${PANEL_ID} .controls button:disabled { opacity: 0.45; cursor: default; }
-    #${PANEL_ID} .controls :focus-visible { outline: 2px solid #d9baff; outline-offset: 1px; }
+    #${PANEL_ID} .controls :focus-visible { outline: 2px solid var(--mini-lyrics-accent); outline-offset: 1px; }
     #${PANEL_ID} .controls .volume-toggle { margin-inline-start: auto; }
     #${PANEL_ID} .volume {
       flex: 1 1 100%;
       align-items: center;
       gap: 8px;
-      color: #ccc2d5;
+      color: var(--mini-lyrics-secondary);
       font-size: 12px;
     }
     #${PANEL_ID} .volume:not([hidden]) { display: flex; }
-    #${PANEL_ID} .volume input { flex: 1; min-inline-size: 0; margin: 0; accent-color: #d9baff; }
+    #${PANEL_ID} .volume input {
+      flex: 1;
+      min-inline-size: 0;
+      margin: 0;
+      accent-color: var(--mini-lyrics-accent);
+    }
     #${PANEL_ID} .lyrics {
       position: relative;
       flex: 1;
@@ -155,15 +170,15 @@
       overflow-anchor: none;
       overscroll-behavior: contain;
     }
-    #${PANEL_ID} .lyrics:focus-visible { outline: 2px solid #d9baff; outline-offset: -3px; }
+    #${PANEL_ID} .lyrics:focus-visible { outline: 2px solid var(--mini-lyrics-accent); outline-offset: -3px; }
     #${PANEL_ID} .lyrics p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
     #${PANEL_ID} .lyrics .line { padding: 5px 8px; font-weight: 600; }
     #${PANEL_ID} .lyrics [aria-current="true"] {
       border-radius: 6px;
-      background: #38284a;
-      color: #eddcff;
+      background: var(--mini-lyrics-highlight);
+      color: light-dark(#49266b, #eddcff);
     }
-    #${PANEL_ID} .lyrics :is(.message, .credits) { color: #ccc2d5; font-size: 13px; }
+    #${PANEL_ID} .lyrics :is(.message, .credits) { color: var(--mini-lyrics-secondary); font-size: 13px; }
     #${PANEL_ID} .lyrics .credits { padding: 12px 8px 0; }
     #${PANEL_ID}-toggle {
       flex: none;
@@ -173,12 +188,13 @@
       background: transparent;
       color: inherit;
       font: 600 12px/1.2 system-ui, sans-serif;
+      color-scheme: light dark;
       white-space: nowrap;
       cursor: pointer;
     }
     #${PANEL_ID}-toggle:is(:hover, [aria-pressed="true"]) {
-      color: #f7f2fa;
-      background: #38284a;
+      color: var(--mini-lyrics-text);
+      background: var(--mini-lyrics-highlight);
     }
   `;
   document.head.append(style);
