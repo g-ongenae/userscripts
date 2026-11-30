@@ -2,12 +2,14 @@
 // @name         Deezer — Mini lyrics
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.1.0
+// @version      1.1.1
 // @description  Shows the current song and its lyrics in a compact panel you can select for Firefox Mini Window. Timed lyrics follow playback.
 // @description:fr Affiche le titre en cours et ses paroles dans un panneau à sélectionner pour la mini-fenêtre de Firefox. Les paroles synchronisées suivent la lecture.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/deezer/mini-lyrics.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @updateURL    https://update.greasyfork.org/scripts/608323.meta.js
+// @downloadURL  https://update.greasyfork.org/scripts/608323.user.js
 // @match        https://www.deezer.com/*
 // @match        https://deezer.com/*
 // @run-at       document-end
