@@ -2,9 +2,9 @@
 // @name         Deezer — Mini lyrics
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.1.1
-// @description  Shows the current song and its lyrics in a compact panel you can select for Firefox Mini Window. Timed lyrics follow playback.
-// @description:fr Affiche le titre en cours et ses paroles dans un panneau à sélectionner pour la mini-fenêtre de Firefox. Les paroles synchronisées suivent la lecture.
+// @version      1.2.0
+// @description  Shows synced lyrics and playback controls in a compact panel you can select for Firefox Mini Window.
+// @description:fr Affiche les paroles synchronisées et les commandes de lecture dans un panneau à sélectionner pour la mini-fenêtre de Firefox.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/deezer/mini-lyrics.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
@@ -29,6 +29,14 @@
     ? {
         panel: 'Mini-paroles',
         lyrics: 'Paroles',
+        previous: 'Titre précédent',
+        play: 'Lire',
+        pause: 'Pause',
+        next: 'Titre suivant',
+        favorite: 'Coup de cœur',
+        like: 'Ajouter aux Coups de cœur',
+        unlike: 'Retirer des Coups de cœur',
+        volume: 'Volume',
         waiting: 'Lancez un titre sur Deezer.',
         loading: 'Chargement des paroles…',
         missing: 'Les paroles de ce titre sont indisponibles.',
@@ -37,6 +45,14 @@
     : {
         panel: 'Mini lyrics',
         lyrics: 'Lyrics',
+        previous: 'Previous track',
+        play: 'Play',
+        pause: 'Pause',
+        next: 'Next track',
+        favorite: 'Favorite',
+        like: 'Add to favorites',
+        unlike: 'Remove from favorites',
+        volume: 'Volume',
         waiting: 'Play a song on Deezer.',
         loading: 'Loading lyrics…',
         missing: 'Lyrics are unavailable for this track.',
@@ -92,6 +108,43 @@
     }
     #${PANEL_ID} h2 { font: 700 17px/1.3 system-ui, sans-serif; }
     #${PANEL_ID} .details { color: #ccc2d5; font-size: 12px; }
+    #${PANEL_ID} .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 8px 16px;
+      border-bottom: 1px solid #49424f;
+      background: #231e2b;
+    }
+    #${PANEL_ID} .track-controls { display: flex; gap: 4px; }
+    #${PANEL_ID} .controls button {
+      display: grid;
+      place-items: center;
+      inline-size: 34px;
+      block-size: 34px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: 20px/1 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    #${PANEL_ID} .controls button:hover:not(:disabled) { background: #38284a; }
+    #${PANEL_ID} .controls button[aria-pressed="true"] { color: #ff9ab9; }
+    #${PANEL_ID} .controls button:disabled { opacity: 0.45; cursor: default; }
+    #${PANEL_ID} .controls :focus-visible { outline: 2px solid #d9baff; outline-offset: 1px; }
+    #${PANEL_ID} .volume {
+      display: flex;
+      flex: 1 1 110px;
+      align-items: center;
+      gap: 8px;
+      color: #ccc2d5;
+      font-size: 12px;
+    }
+    #${PANEL_ID} .volume input { flex: 1; min-inline-size: 0; margin: 0; accent-color: #d9baff; }
     #${PANEL_ID} .lyrics {
       position: relative;
       flex: 1;
@@ -146,12 +199,44 @@
   songInfo.append(title, details);
   header.append(cover, songInfo);
 
+  const controls = document.createElement('div');
+  controls.className = 'controls';
+  const trackControls = document.createElement('div');
+  trackControls.className = 'track-controls';
+  const previous = addPlayerButton('⏮︎', labels.previous, 'button[data-testid="previous_track_button"]');
+  const play = addPlayerButton(
+    '▶︎',
+    labels.play,
+    'button[data-testid^="play_button_"], button[data-testid="play_button"]',
+  );
+  const next = addPlayerButton('⏭︎', labels.next, 'button[data-testid="next_track_button"]');
+  const favorite = addPlayerButton('♡', labels.favorite, 'button[data-testid^="add_to_favorite_button_"]');
+  const playerButtons = [previous, play, next, favorite];
+  favorite.button.setAttribute('aria-pressed', 'false');
+  favorite.button.title = labels.like;
+
+  const volumeLabel = document.createElement('label');
+  volumeLabel.className = 'volume';
+  volumeLabel.textContent = labels.volume;
+  const volume = document.createElement('input');
+  volume.type = 'range';
+  volume.min = '0';
+  volume.max = '100';
+  volume.value = '0';
+  volume.disabled = true;
+  volume.addEventListener('input', () => {
+    // Deezer uses a 0–1 scale. The second argument saves the setting.
+    page.dzPlayer?.control?.setVolume?.(volume.valueAsNumber / 100, true);
+  });
+  volumeLabel.append(volume);
+  controls.append(trackControls, volumeLabel);
+
   const lyrics = document.createElement('div');
   lyrics.className = 'lyrics';
   lyrics.tabIndex = 0;
   lyrics.setAttribute('role', 'region');
   lyrics.setAttribute('aria-label', labels.lyrics);
-  panel.append(header, lyrics);
+  panel.append(header, controls, lyrics);
   document.body.append(panel);
 
   const toggle = document.createElement('button');
@@ -160,6 +245,53 @@
   toggle.textContent = labels.panel;
   toggle.setAttribute('aria-controls', PANEL_ID);
   toggle.setAttribute('aria-pressed', 'false');
+
+  function canClick(button) {
+    return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
+  }
+
+  function addPlayerButton(icon, label, selector) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = icon;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.disabled = true;
+    button.addEventListener('click', () => {
+      const nativeButton = document.querySelector(PLAYER)?.querySelector(selector);
+      if (canClick(nativeButton)) nativeButton.click();
+    });
+    trackControls.append(button);
+    return { button, selector };
+  }
+
+  function syncControls(player, hasSong) {
+    const nativePlayer = document.querySelector(PLAYER);
+    for (const control of playerButtons) {
+      const nativeButton = nativePlayer?.querySelector(control.selector);
+      control.button.disabled = !hasSong || !canClick(nativeButton);
+      if (control === play) {
+        const playing = hasSong && nativeButton?.dataset.testid === 'play_button_pause';
+        const label = playing ? labels.pause : labels.play;
+        if (control.button.title !== label) {
+          control.button.textContent = playing ? '⏸︎' : '▶︎';
+          control.button.title = label;
+          control.button.setAttribute('aria-label', label);
+        }
+      } else if (control === favorite) {
+        const liked = hasSong && nativeButton?.dataset.testid === 'add_to_favorite_button_on';
+        if (control.button.getAttribute('aria-pressed') !== String(liked)) {
+          control.button.textContent = liked ? '♥' : '♡';
+          control.button.title = liked ? labels.unlike : labels.like;
+          control.button.setAttribute('aria-pressed', String(liked));
+        }
+      }
+    }
+    const level = player?.getVolume?.();
+    volume.disabled = !Number.isFinite(level) || typeof player?.control?.setVolume !== 'function';
+    const percent = !volume.disabled && !player.isMuted?.() ? Math.round(level * 100) : 0;
+    if (volume.valueAsNumber !== percent) volume.valueAsNumber = percent;
+  }
 
   function mountToggle() {
     if (toggle.isConnected) return;
@@ -328,6 +460,7 @@
     const player = page.dzPlayer;
     const song = player?.getCurrentSong?.();
     const key = song?.SNG_ID ? String(song.SNG_ID) : null;
+    syncControls(player, Boolean(key));
     if (key !== trackKey) {
       trackKey = key;
       request = null;
