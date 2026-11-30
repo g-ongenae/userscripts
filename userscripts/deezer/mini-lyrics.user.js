@@ -2,7 +2,7 @@
 // @name         Deezer — Mini lyrics
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.2.0
+// @version      1.3.0
 // @description  Shows synced lyrics and playback controls in a compact panel you can select for Firefox Mini Window.
 // @description:fr Affiche les paroles synchronisées et les commandes de lecture dans un panneau à sélectionner pour la mini-fenêtre de Firefox.
 // @license      MIT
@@ -136,14 +136,15 @@
     #${PANEL_ID} .controls button[aria-pressed="true"] { color: #ff9ab9; }
     #${PANEL_ID} .controls button:disabled { opacity: 0.45; cursor: default; }
     #${PANEL_ID} .controls :focus-visible { outline: 2px solid #d9baff; outline-offset: 1px; }
+    #${PANEL_ID} .controls .volume-toggle { margin-inline-start: auto; }
     #${PANEL_ID} .volume {
-      display: flex;
-      flex: 1 1 110px;
+      flex: 1 1 100%;
       align-items: center;
       gap: 8px;
       color: #ccc2d5;
       font-size: 12px;
     }
+    #${PANEL_ID} .volume:not([hidden]) { display: flex; }
     #${PANEL_ID} .volume input { flex: 1; min-inline-size: 0; margin: 0; accent-color: #d9baff; }
     #${PANEL_ID} .lyrics {
       position: relative;
@@ -215,7 +216,16 @@
   favorite.button.setAttribute('aria-pressed', 'false');
   favorite.button.title = labels.like;
 
+  const volumeToggle = document.createElement('button');
+  volumeToggle.type = 'button';
+  volumeToggle.className = 'volume-toggle';
+  volumeToggle.textContent = '🔊';
+  volumeToggle.title = labels.volume;
+  volumeToggle.setAttribute('aria-label', labels.volume);
+  volumeToggle.setAttribute('aria-controls', `${PANEL_ID}-volume`);
+
   const volumeLabel = document.createElement('label');
+  volumeLabel.id = `${PANEL_ID}-volume`;
   volumeLabel.className = 'volume';
   volumeLabel.textContent = labels.volume;
   const volume = document.createElement('input');
@@ -229,7 +239,9 @@
     page.dzPlayer?.control?.setVolume?.(volume.valueAsNumber / 100, true);
   });
   volumeLabel.append(volume);
-  controls.append(trackControls, volumeLabel);
+  setVolumeExpanded(false);
+  volumeToggle.addEventListener('click', () => setVolumeExpanded(volumeLabel.hidden));
+  controls.append(trackControls, volumeToggle, volumeLabel);
 
   const lyrics = document.createElement('div');
   lyrics.className = 'lyrics';
@@ -245,6 +257,11 @@
   toggle.textContent = labels.panel;
   toggle.setAttribute('aria-controls', PANEL_ID);
   toggle.setAttribute('aria-pressed', 'false');
+
+  function setVolumeExpanded(expanded) {
+    volumeLabel.hidden = !expanded;
+    volumeToggle.setAttribute('aria-expanded', String(expanded));
+  }
 
   function canClick(button) {
     return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
@@ -481,6 +498,7 @@
     panel.hidden = !panel.hidden;
     toggle.setAttribute('aria-pressed', String(!panel.hidden));
     if (panel.hidden) {
+      setVolumeExpanded(false);
       clearInterval(timer);
     } else {
       trackKey = undefined;
