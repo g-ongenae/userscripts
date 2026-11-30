@@ -21,6 +21,7 @@ The manager checks each script’s source for a higher `@version`.
 | --- | --- | --- |
 | À portée de tram | [Comparer les destinations](https://greasyfork.org/en/scripts/607980-%C3%A0-port%C3%A9e-de-tram-comparer-les-destinations) — color each point on any city map by its longest transit time to a selected destination | [Install](https://update.greasyfork.org/scripts/607980.user.js) |
 | Deezer | [Mini lyrics](https://greasyfork.org/en/scripts/608323-deezer-mini-lyrics) — synced lyrics and song details for Firefox Mini Window | [Install](https://update.greasyfork.org/scripts/608323.user.js) |
+| Deezer | [Pitch monitor](https://greasyfork.org/en/scripts/608349-deezer-pitch-monitor) — compare the song’s estimated note with your voice on a live chart | [Install](https://update.greasyfork.org/scripts/608349.user.js) |
 | Demonic Scans | [Favorites](https://greasyfork.org/en/scripts/606012-demonic-scans-favorites) — a favorites list without an account, made for a phone | [Install](https://update.greasyfork.org/scripts/606012.user.js) |
 | GitHub | Find active forks — an **Active forks** button in repository headers | [Install](https://raw.githubusercontent.com/g-ongenae/userscripts/main/userscripts/github/find-active-forks.user.js) ¹ |
 | GitHub | [Fold comments](https://greasyfork.org/en/scripts/604905-github-fold-comments) — fold reviews and comments of pull requests and issues | [Install](https://update.greasyfork.org/scripts/604905.user.js) |
