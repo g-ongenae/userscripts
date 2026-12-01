@@ -2,7 +2,7 @@
 // @name         Google Meet — Keyboard shortcuts
 // @namespace    https://github.com/g-ongenae/dotfiles
 // @author       g-ongenae
-// @version      1.3.3
+// @version      1.3.4
 // @description  Drives a Google Meet call from the keyboard: c opens the chat with the cursor in its message box (Esc leaves it, Cmd/Ctrl+Esc closes the chat), m mutes / unmutes the sound of the call (not your microphone), h hides / shows your own video, v switches to the next layout, f toggles full screen, s the captions, t the translation, p presents your screen, l reacts with a thumbs up, r opens Meet's emoji picker (held: 1 – 9 picks one of Meet's reactions) and ? lists the shortcuts.
 // @description:fr Pilote Google Meet au clavier. c ouvre le chat et place le curseur dans la zone de saisie, Échap en sort et Cmd/Ctrl+Échap ferme le chat. m coupe ou rétablit le son reçu, h masque ou affiche votre vidéo, v change la disposition, f bascule le plein écran, s les sous-titres et t la traduction. p partage l’écran, l envoie un pouce levé, r ouvre le sélecteur d’émojis (maintenez r et appuyez sur 1 à 9 pour réagir) et ? liste les raccourcis.
 // @license      MIT
@@ -39,8 +39,13 @@
   // (not anchored: a switch's text may start with its icon's name)
   const CAPTIONS = /\b((activer|désactiver) (les )?sous-titres|turn (on|off) captions|(show|hide) captions)/i;
   const TRANSLATION =
-    /\b(traduire ce|arrêter de traduire|ne plus traduire|désactiver la traduction|translate what|stop translating|turn (on|off) translation)/i;
+    /\b(traduire ce|arrêter de traduire|ne plus traduire|(activer|désactiver) la traduction|translate what|stop translating|turn (on|off) (speech )?translation)/i;
+  // Other captions buttons, shown once captions are on, that are not the panel's toggle
+  const CAPTIONS_OTHER = /paramètres|settings|réinitialiser|reset|récents|recent|latest/i;
   const MINIMIZE = /^(minimi[sz]e|réduire)$/i;
+  // The button on your own tile only
+  const EFFECTS =
+    /^(arrière-plans et effets|backgrounds and effects|(appliquer des )?effets visuels|(apply )?visual effects)\b/i;
   const RESTORE = /^(maximi[sz]e|expand|restore|agrandir|développer|restaurer)\b/i;
   // The notice Meet shows once your video is minimized
   const MINIMIZED_NOTICE = /toujours envoyée|still (being )?(sent|shared|visible)/i;
@@ -401,20 +406,24 @@
   // Your name, read on your tile's options button: it labels the bar Meet leaves once minimized
   let ownName = '';
 
+  const TILE = '[data-participant-id], [data-requested-participant-id]';
+
+  // Your tile with your camera off: it has no video, but it is the only one with Meet's backgrounds
+  // and effects button
+  const cameraOffTile = () =>
+    [...document.querySelectorAll(TILE)].find((t) => visible(t) && byLabel(t, EFFECTS)) || null;
+
+  const ownVideo = () => [...document.querySelectorAll('video')].find((v) => visible(v) && isOwnVideo(v));
+
   // The options button of your tile. Meet only adds it while the mouse is over the tile: pretend so.
   async function ownOptions() {
-    const video = [...document.querySelectorAll('video')].find((v) => visible(v) && isOwnVideo(v));
-    if (!video) return null;
-    let tile = video.parentElement;
-    while (
-      tile.parentElement &&
-      tile.parentElement !== document.body &&
-      !tileOptions(tile) &&
-      !tile.matches('[data-participant-id], [data-requested-participant-id]')
-    )
+    const video = ownVideo();
+    let tile = video?.parentElement || cameraOffTile();
+    if (!tile) return null;
+    while (tile.parentElement && tile.parentElement !== document.body && !tileOptions(tile) && !tile.matches(TILE))
       tile = tile.parentElement;
     for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointermove', 'mousemove']) {
-      video.dispatchEvent(new MouseEvent(type, { bubbles: true, view: window }));
+      (video || tile).dispatchEvent(new MouseEvent(type, { bubbles: true, view: window }));
     }
     const button = await waitFor(() => tileOptions(tile));
     const name = button && labelOf(button).trim().match(TILE_OPTIONS)[1];
@@ -457,11 +466,14 @@
   // Hides your video with Meet's own "Minimize" while it shows, else brings it back
   const toggleOwnVideo = () =>
     busy(async () => {
+      const camera = !!ownVideo();
       const options = await ownOptions();
       if (options) {
         if (!(await menuItem(options, MINIMIZE))) return toast('No “Minimize” option on your video');
         blur();
-        return closeNotice();
+        // Meet only warns that your video is still sent while your camera is on
+        if (camera) await closeNotice();
+        return;
       }
       const restore = restoreButton();
       if (restore) restore.click();
@@ -469,6 +481,14 @@
     });
 
   // ---------- Layout ----------
+  // The text of `el` without its icons' names ("spark" in "Automatique (dynamique)spark")
+  function textOf(el) {
+    if (!el) return '';
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((icon) => icon.remove());
+    return copy.textContent;
+  }
+
   // Picks the layout after the current one in Meet's "Change layout" dialog, then closes it
   const nextLayout = () =>
     busy(async () => {
@@ -484,15 +504,14 @@
       const checked = (r) => r.checked || r.getAttribute('aria-checked') === 'true';
       const radio = radios[(radios.findIndex(checked) + 1) % radios.length];
       radio.click();
-      const label = (
-        (radio.labels?.[0] || radio.closest('label'))?.textContent ||
-        radio.getAttribute('aria-label') ||
-        ''
-      )
+      const label = (textOf(radio.labels?.[0] || radio.closest('label')) || radio.getAttribute('aria-label') || '')
         .replace(/\s+/g, ' ')
         .trim();
-      const dialog = radio.closest('[role="dialog"]');
-      const close = dialog && byLabel(dialog, CLOSE);
+      // Meet may show the layouts before the dialog's close button
+      const close = await waitFor(() => {
+        const dialog = radio.isConnected && radio.closest('[role="dialog"]');
+        return (dialog && byLabel(dialog, CLOSE)) || null;
+      });
       if (close) close.click();
       else escape();
       toast(label ? `Layout: ${label}` : 'Next layout');
@@ -508,6 +527,7 @@
         visible(b) &&
         !b.closest('main') &&
         CAPTIONS_PANEL.test(label) &&
+        !CAPTIONS_OTHER.test(label) &&
         !CAPTIONS.test(label) &&
         !TRANSLATION.test(label)
       );
@@ -566,18 +586,21 @@
     return toggle ? [] : emojiButtons(document);
   }
 
+  // Meet swaps the reactions toggle for a new one each time it is clicked: always look it up again
+  const reactionsToggle = () => byLabel(document, REACTIONS_TOGGLE);
+
   // The reactions row's buttons, opening it if needed; `opened` tells to close it again afterwards
   async function openReactions() {
-    const toggle = byLabel(document, REACTIONS_TOGGLE);
+    const toggle = reactionsToggle();
     let buttons = reactionButtons(toggle);
     if (buttons.length || !toggle) return { buttons, toggle, opened: false };
     toggle.click();
     buttons =
       (await waitFor(() => {
-        const found = reactionButtons(toggle);
+        const found = reactionButtons(reactionsToggle());
         return found.length ? found : null;
       })) || [];
-    return { buttons, toggle, opened: true };
+    return { buttons, toggle: reactionsToggle(), opened: true };
   }
 
   // Sends `emoji` from the reactions row, closing the row again if it was closed
@@ -585,15 +608,19 @@
     const row = await openReactions();
     const button = row.buttons.find((b) => bare(emojiOf(b)) === bare(emoji));
     button?.click();
-    if (row.opened) row.toggle.click();
+    if (row.opened) reactionsToggle()?.click();
     blur();
     if (!button) toast(row.buttons.length ? `No ${emoji} in Meet’s reactions` : 'No reactions found');
   }
 
   // ---------- Emoji picker ----------
-  // The button at the end of the row opening Meet's full emoji picker: the one without an emoji in
-  // the smallest block holding the whole row
+  const MORE_EMOJIS = /^(plus d['’]emojis?|autres emojis?|more emojis?|add (a )?reaction)\b/i;
+
+  // The button at the end of the row opening Meet's full emoji picker: found by its label, else the
+  // one without an emoji in the smallest block holding the whole row
   function moreEmojisButton(row) {
+    const labelled = byLabel(document, MORE_EMOJIS);
+    if (labelled) return labelled;
     let box = row.buttons[0].parentElement;
     while (box && !row.buttons.every((b) => box.contains(b))) box = box.parentElement;
     for (let i = 0; box && i < 3 && !box.contains(row.toggle); i++, box = box.parentElement) {
@@ -616,14 +643,30 @@
   // type or paste an emoji there, then pick it
   async function emojiPicker() {
     let search = searchBox();
+    let opened = false;
     if (!search) {
       const row = await openReactions();
+      opened = row.opened;
       const more = row.buttons.length && moreEmojisButton(row);
       if (!more) return toast('Meet’s emoji picker was not found');
       more.click();
       search = await waitFor(searchBox);
     }
-    search?.focus();
+    if (!search) return;
+    search.focus();
+    if (opened) keepFocus(search);
+  }
+
+  // A moment after the reactions row opens, Meet moves the focus to its first emoji: take it back
+  function keepFocus(el) {
+    const until = Date.now() + 1000;
+    const check = () => {
+      if (!el.isConnected || Date.now() > until) return;
+      const active = document.activeElement;
+      if (active !== el && active?.closest('[role="dialog"]') && emojiOf(active)) el.focus();
+      setTimeout(check, 30);
+    };
+    check();
   }
 
   // ---------- Reaction picker ----------
