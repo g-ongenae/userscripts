@@ -253,6 +253,8 @@ Drives Hacker News from the keyboard:
 ### [`jinka/keyboard.user.js`](../userscripts/jinka/keyboard.user.js)
 
 Reviews listing cards on Jinka's web app. The selected card has an outline.
+If Jinka asks you to confirm a deletion, use **Tab** to reach **Supprimer** and
+**Enter** to confirm.
 
 | Key | Action |
 | --- | --- |
@@ -261,6 +263,8 @@ Reviews listing cards on Jinka's web app. The selected card has an outline.
 | **Shift+O** | open the selected listing in a new tab |
 | **←** / **→** | browse the selected listing's photos |
 | **F** | add or remove the selected listing from Favorites |
+| **S** | share the selected listing through Jinka's **Partager** action |
+| **D** or **Delete** | delete the selected listing through Jinka's **Supprimer** action |
 | **N** / **P** | go to the next / previous results page |
 | **A** | go to **Ma recherche** (alerts) |
 | **Shift+F** | go to **Favoris** |

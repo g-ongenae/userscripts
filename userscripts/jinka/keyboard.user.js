@@ -2,9 +2,9 @@
 // @name         Jinka — Keyboard shortcuts
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.1
-// @description  Review Jinka listings with j / k, open a listing with o, browse its photos with ← / →, toggle its favorite with f, and change result pages with n / p. Press ? for all shortcuts.
-// @description:fr Parcourez les annonces Jinka avec j / k, ouvrez une annonce avec o, faites défiler ses photos avec ← / →, ajoutez-la aux favoris ou retirez-la avec f et changez de page de résultats avec n / p. Appuyez sur ? pour voir tous les raccourcis.
+// @version      1.2.0
+// @description  Review Jinka listings with j / k, open a listing with o, browse its photos with ← / →, toggle its favorite with f, share it with s, delete it with d, and change result pages with n / p. Press ? for all shortcuts.
+// @description:fr Parcourez les annonces Jinka avec j / k, ouvrez une annonce avec o, faites défiler ses photos avec ← / →, ajoutez-la aux favoris ou retirez-la avec f, partagez-la avec s, supprimez-la avec d et changez de page avec n / p. Appuyez sur ? pour voir tous les raccourcis.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/jinka/keyboard.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
@@ -21,6 +21,12 @@
   const CARD = `main a[href^="/ad/"], main a[href^="${location.origin}/ad/"]`;
   const PAGINATION = 'nav[aria-label="Pagination"]';
   const FAVORITE = 'button:is([aria-label="Ajouter aux favoris"], [aria-label="Retirer des favoris"])';
+  // Jinka's button wrapper drops the options label in some builds.
+  const OPTIONS = [
+    'button[aria-label="Options de l\'annonce"]',
+    'button:has(svg path[d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4m-9 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4m18 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4"])',
+  ].join(', ');
+  const LISTING_MENU = 'body > div.fixed.inset-0.z-99 + ul.fixed.z-100';
   const EDITOR = [
     'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
     '[role="textbox"], [role="combobox"], [role="listbox"], [role="menu"], [role="slider"]',
@@ -112,6 +118,41 @@
     return true;
   }
 
+  let openingListingMenu = false;
+
+  function clickListingMenuItem(label) {
+    const card = selectedCard();
+    const options = card?.querySelector(OPTIONS);
+    if (!options || openingListingMenu || document.querySelector(LISTING_MENU)) return false;
+
+    // The menu is mounted under body after the card's options button is clicked.
+    const observer = new MutationObserver(() => {
+      const menus = document.querySelectorAll(LISTING_MENU);
+      if (!menus.length) return;
+      stopWaiting();
+      if (menus.length !== 1 || selectedCard() !== card || hasOpenDialog()) return;
+
+      const item = [...menus[0].children].find((item) => item.matches('li') && item.textContent.trim() === label);
+      click(item);
+    });
+    const timeout = window.setTimeout(stopWaiting, 1000);
+    function stopWaiting() {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      openingListingMenu = false;
+    }
+
+    openingListingMenu = true;
+    observer.observe(document.body, { childList: true });
+    if (click(options)) return true;
+    stopWaiting();
+    return false;
+  }
+
+  function hasOpenDialog() {
+    return [...document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]')].some(isVisible);
+  }
+
   function openInNewTab() {
     const card = selectedCard();
     if (!card) return false;
@@ -144,6 +185,8 @@
       true,
     ],
     ['f', 'F', 'Ajouter ou retirer l’annonce des favoris', () => click(selectedCard()?.querySelector(FAVORITE))],
+    ['s', 'S', 'Partager l’annonce sélectionnée', () => clickListingMenuItem('Partager')],
+    ['d', 'D / Suppr', 'Supprimer l’annonce sélectionnée', () => clickListingMenuItem('Supprimer')],
     [
       'n',
       'N',
@@ -184,7 +227,8 @@
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
 
-    const { key, shiftKey, repeat } = event;
+    const { shiftKey, repeat } = event;
+    const key = event.key === 'Delete' ? 'd' : event.key;
     if (help?.open) {
       if (key === '?' && !repeat) {
         event.preventDefault();
@@ -197,7 +241,7 @@
     const shortcutKey = key === '?' ? key : `${shiftKey ? 'Shift+' : ''}${key.length === 1 ? key.toLowerCase() : key}`;
     const shortcut = SHORTCUTS.find(([binding]) => binding === shortcutKey);
     if (!shortcut) return;
-    if ([...document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]')].some(isVisible)) return;
+    if (hasOpenDialog()) return;
 
     const [, , , action, allowRepeat] = shortcut;
     if ((!repeat || allowRepeat) && action()) event.preventDefault();
