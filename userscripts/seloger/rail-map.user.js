@@ -2,14 +2,14 @@
 // @name         SeLoger — Trains sur la carte
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.1.1
+// @version      1.1.2
 // @description  Show high-speed and interregional train services on SeLoger's map and compare direct journeys between stations.
 // @description:fr Affiche les trains à grande vitesse et interrégionaux sur la carte SeLoger et compare les trajets directs entre gares.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/seloger/rail-map.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
 // @match        https://www.seloger.com/*
-// @resource     railTimetable ./rail-data.json
+// @resource     railTimetable https://raw.githubusercontent.com/g-ongenae/userscripts/e0e68ca9af1d922ed03438d1763277f0cc3b5abb/userscripts/seloger/rail-data.json
 // @run-at       document-idle
 // @noframes
 // @grant        unsafeWindow

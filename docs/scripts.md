@@ -366,8 +366,8 @@ them and see the fastest scheduled direct journey and departure count by
 service for the day shown in the panel.
 
 The userscript manager loads [`rail-data.json`](../userscripts/seloger/rail-data.json)
-from beside the script at installation. Install from the raw `rail-map.user.js`
-URL so the manager can resolve the relative resource URL. The data covers one sample day from the
+at installation from the HTTPS commit URL in `@resource`. This works for scripts
+installed from GitHub or imported into Greasy Fork. The data covers one sample day from the
 [SNCF GTFS feed](https://transport.data.gouv.fr/datasets/horaires-sncf). It uses
 [IGN/Etalab region contours](https://www.data.gouv.fr/datasets/contours-administratifs)
 to classify TER services. Coverage follows the SNCF feed and the selected
@@ -376,7 +376,8 @@ day. Journey times are station to station and the panel shows the source date.
 To refresh the snapshot, download the GTFS ZIP and a regions GeoJSON such as
 [`regions-50m.geojson`](https://etalab-datasets.geo.data.gouv.fr/contours-administratifs/2026/geojson/regions-50m.geojson).
 Choose a representative weekday covered by the feed, then regenerate the
-timetable and increment the userscript version so installed copies pick up the
+timetable and push the data commit. Point `@resource` at that commit's raw
+JSON URL and increment the userscript version so installed copies pick up the
 new data. The generator needs Node.js 22.18 or later and the development
 dependencies installed with `npm ci`.
 
