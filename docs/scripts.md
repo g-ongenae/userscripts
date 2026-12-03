@@ -358,7 +358,7 @@ script.
 
 ### [`seloger/rail-map.user.js`](../userscripts/seloger/rail-map.user.js)
 
-Adds a **Trains** control to the results map at `/classified-map`. The layers
+Adds a **Trains** control below the top-left tools on the results map at `/classified-map`. The layers
 show TGV and other high-speed services, Intercités and OUIGO Train Classique,
 and TER services with stops in more than one region. Lines connect consecutive
 stations schematically. Select a departure and arrival station to highlight

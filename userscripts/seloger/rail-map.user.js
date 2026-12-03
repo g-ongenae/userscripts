@@ -2,7 +2,7 @@
 // @name         SeLoger — Trains sur la carte
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.1.0
+// @version      1.1.1
 // @description  Show high-speed and interregional train services on SeLoger's map and compare direct journeys between stations.
 // @description:fr Affiche les trains à grande vitesse et interrégionaux sur la carte SeLoger et compare les trajets directs entre gares.
 // @license      MIT
@@ -176,17 +176,19 @@
   let geojson;
 
   function makeControls(updateLayers, updateSelection) {
-    const host = create('div', '', 'mapboxgl-ctrl');
+    const host = create('div');
     host.dataset.selogerRail = '';
     const root = host.attachShadow({ mode: 'open' });
     const css = create(
       'style',
       `
-      :host { max-width: calc(100% - 20px); }
+      :host { position: absolute; top: 54px; left: 12px; z-index: 3; display: block;
+        width: max-content; max-width: calc(100% - 24px); pointer-events: auto; }
       details { color: #20232a; background: #fff; border: 1px solid #d6dae0; border-radius: 12px;
         font: 13px/1.4 system-ui, sans-serif; box-shadow: 0 2px 10px #17223829; }
       summary { cursor: pointer; font-weight: 700; padding: 9px 13px; }
-      section { width: min(292px, 68vw); padding: 0 13px 12px; max-height: min(59vh, 390px); overflow: auto; }
+      section { box-sizing: border-box; width: min(318px, 68vw); max-width: 100%;
+        padding: 0 13px 12px; max-height: min(59vh, 390px); overflow: auto; }
       fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 5px; }
       fieldset label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
       input[type=checkbox] { margin: 0; accent-color: #3d3455; }
@@ -283,7 +285,7 @@
     return host;
   }
 
-  function mount(container, map, controls) {
+  function mount(container, map) {
     geojson ??= railFeatures();
     let selected = [];
     let frame = 0;
@@ -306,7 +308,7 @@
     }
 
     const host = makeControls(updateVisibility, updateSelection);
-    controls.prepend(host);
+    container.append(host);
     const modeFilter = (mode, geometry) => ['all', ['==', ['geometry-type'], geometry], ['==', ['get', 'mode'], mode]];
     const definitions = [];
     for (const [mode, { color, width }] of Object.entries(MODES)) {
@@ -417,9 +419,8 @@
     current?.dispose();
     current = null;
     if (!container) return;
-    const controls = container.querySelector('.mapboxgl-ctrl-bottom-left');
-    const map = controls && findMap(container);
-    if (map) current = mount(container, map, controls);
+    const map = findMap(container);
+    if (map) current = mount(container, map);
   }
 
   function scheduleScan() {
