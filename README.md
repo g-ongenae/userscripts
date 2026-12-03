@@ -4,7 +4,7 @@ Userscripts that declutter, add keyboard shortcuts, or extend the sites I use
 every day, including À portée de tram, GitHub, Google Maps, Meet and Slides,
 LinkedIn, Slack, YouTube, Twitch, Reddit, Hacker News, Deezer, Demonic Scans, Jinka and SeLoger.
 
-Each userscript installs from a single file. Published scripts are available on
+Each userscript has a single install entry point. Published scripts are available on
 [Greasy Fork](https://greasyfork.org/en/users/1663163-guillaume-ongenae).
 
 ## Install

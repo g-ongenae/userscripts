@@ -4,14 +4,16 @@
   "description": "Development tooling for the userscripts of this repository",
   "license": "MIT",
   "scripts": {
-    "lint": "eslint . && prettier --check \"**/*.{js,mjs}\"",
-    "lint:fix": "eslint --fix . && prettier --write \"**/*.{js,mjs}\"",
+    "lint": "eslint . && prettier --check \"**/*.{js,mjs,mts}\"",
+    "lint:fix": "eslint --fix . && prettier --write \"**/*.{js,mjs,mts}\"",
     "test": "node --test \".github/scripts/*.test.mjs\"",
     "check-versions": "node .github/scripts/check-userscript-versions.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "csv-parse": "^7.0.3",
     "eslint": "^10.14.0",
+    "fflate": "^0.8.3",
     "globals": "^17.14.0",
     "prettier": "^3.10.0"
   }
