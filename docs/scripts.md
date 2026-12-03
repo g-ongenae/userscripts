@@ -354,6 +354,32 @@ pop-up, giving their room to the main column; on a post's own page, it shows
 the whole text without **Read more**. Each part has a setting at the top of the
 script.
 
+## SeLoger
+
+### [`seloger/rail-map.user.js`](../userscripts/seloger/rail-map.user.js)
+
+Adds a **Trains** control to the results map at `/classified-map`. The layers
+show TGV and other high-speed services, Intercités and OUIGO Train Classique,
+and TER services with stops in more than one region. Lines connect consecutive
+stations schematically. Select a departure and arrival station to highlight
+them and see the fastest scheduled direct journey and departure count by
+service for the day shown in the panel.
+
+The script bundles one sample day from the
+[SNCF GTFS feed](https://transport.data.gouv.fr/datasets/horaires-sncf). It uses
+[IGN/Etalab region contours](https://www.data.gouv.fr/datasets/contours-administratifs)
+to classify TER services. Coverage follows the SNCF feed and the selected
+day. Journey times are station to station and the panel shows the source date.
+
+To refresh the snapshot, download the GTFS ZIP and a regions GeoJSON such as
+[`regions-50m.geojson`](https://etalab-datasets.geo.data.gouv.fr/contours-administratifs/2026/geojson/regions-50m.geojson).
+Choose a representative weekday covered by the feed, then regenerate the
+timetable and increment the userscript version.
+
+```bash
+python3 userscripts/seloger/build-rail-data.py sncf.zip regions-50m.geojson YYYY-MM-DD
+```
+
 ## Slack
 
 ### [`slack/declutter.user.js`](../userscripts/slack/declutter.user.js)

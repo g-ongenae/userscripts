@@ -2,10 +2,10 @@
 
 Userscripts that declutter, add keyboard shortcuts, or extend the sites I use
 every day, including À portée de tram, GitHub, Google Maps, Meet and Slides,
-LinkedIn, Slack, YouTube, Twitch, Reddit, Hacker News, Deezer, Demonic Scans and Jinka.
+LinkedIn, Slack, YouTube, Twitch, Reddit, Hacker News, Deezer, Demonic Scans, Jinka and SeLoger.
 
-Each script is a single file with no dependencies and `@grant none`. They are
-published on [Greasy Fork](https://greasyfork.org/en/users/1663163-guillaume-ongenae).
+Each userscript installs from a single file. Published scripts are available on
+[Greasy Fork](https://greasyfork.org/en/users/1663163-guillaume-ongenae).
 
 ## Install
 
@@ -43,6 +43,7 @@ The manager checks each script’s source for a higher `@version`.
 | LinkedIn | [Declutter & wide feed](https://greasyfork.org/en/scripts/604915-linkedin-declutter-wide-feed) — hide upsells and side columns, widen the feed | [Install](https://update.greasyfork.org/scripts/604915.user.js) |
 | LinkedIn | [Keyboard shortcuts](https://greasyfork.org/en/scripts/604916-linkedin-keyboard-shortcuts) — move between posts, react, comment, repost… | [Install](https://update.greasyfork.org/scripts/604916.user.js) |
 | Reddit | [Declutter](https://greasyfork.org/en/scripts/606132-reddit-declutter) — hide side columns, ads and sign-in prompts | [Install](https://update.greasyfork.org/scripts/606132.user.js) |
+| SeLoger | Trains sur la carte — show high-speed and interregional rail and compare direct journeys | [Source](userscripts/seloger/rail-map.user.js) |
 | Slack | [Declutter](https://greasyfork.org/en/scripts/604917-slack-declutter) — hide sidebar entries, fold file previews | [Install](https://update.greasyfork.org/scripts/604917.user.js) |
 | Slack | [Fold sidebar](https://greasyfork.org/en/scripts/604918-slack-fold-sidebar) — a button folding the sidebar | [Install](https://update.greasyfork.org/scripts/604918.user.js) |
 | Slack | [Upload shortcut](https://greasyfork.org/en/scripts/604919-slack-upload-shortcut) — Cmd/Ctrl+U opens the file picker | [Install](https://update.greasyfork.org/scripts/604919.user.js) |
