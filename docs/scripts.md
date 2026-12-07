@@ -63,6 +63,14 @@ Closing the last open userscript panel stops both inputs.
 
 ## Demonic Scans
 
+### [`demonicscans/declutter.user.js`](../userscripts/demonicscans/declutter.user.js)
+
+Hides the no-ads activation notice and the subscription popup on first load.
+On the home page, it hides the advertising space, the **Veyra: Gates of
+Eclipse** banner, and **Latest Novel Updates**. On chapter pages, it hides the
+Discord widget, the announcement image above it, the image-loading fallback
+button, the no-ads membership panel, and the **Tags** footer.
+
 ### [`demonicscans/favorites.user.js`](../userscripts/demonicscans/favorites.user.js)
 
 Keeps a list of favorite titles on [Demonic Scans](https://demonicscans.org),
