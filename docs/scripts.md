@@ -91,13 +91,33 @@ storage on that browser only: clearing the site's data erases them.
 
 ### [`github/collapse-files.user.js`](../userscripts/github/collapse-files.user.js)
 
-Collapses test files and lockfiles in GitHub pull request diffs (**Files
-changed**), including those loaded later as the page scrolls. Test files are
-named `<name>.<pattern>.<ext>`, with the patterns of `TEST_FILE_PATTERNS`
-(`test`, `spec`, `e2e`, `e2e-spec`); lockfiles are the names of
-`LOCKFILE_NAMES` (`Cargo.lock`, `package-lock.json`, `yarn.lock`,
-`pnpm-lock.yaml`). A file expanded by hand stays expanded until you leave the
-pull request's diff. A fork of
+Collapses deleted files, lockfiles, test files and config files in GitHub pull
+request diffs (**Files changed**, classic `/files` and new `/changes` views),
+including those loaded later as the page scrolls, and tags each one after its
+name: a red **deleted**, a grey **lock**, a green **test** or an orange
+**config**. A file gets one tag, in that order, so a deleted config file is
+tagged **deleted**.
+
+- Deleted files are read from the page: the header of the classic view, or the
+  diff summaries in the data of the new view (fetched once per pull request
+  after a navigation inside GitHub).
+- Lockfiles are the names of `LOCKFILE_NAMES` (`package-lock.json`,
+  `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`, `go.sum`, `poetry.lock`…).
+- Test files are named `<name>.<pattern>.<ext>` with the patterns of
+  `TEST_FILE_PATTERNS` (`test`, `spec`, `e2e`, `e2e-spec`, `cy`), `*_test.go`,
+  `*_spec.rb`, `test_*.py` or `*_test.py`, or sit under one of
+  `TEST_DIRECTORIES` (`__tests__`, `__mocks__`, `__snapshots__`, `test`,
+  `tests`, `spec`, `e2e`, `cypress`).
+- Config files are dotfiles (`.prettierrc.json`, `.oxlintrc.json`,
+  `.editorconfig`, `.npmrc`…), `<tool>.config.<ext>` and `<tool>.conf.<ext>`
+  files (`eslint.config.mjs`, `vite.config.ts`…), files under
+  `CONFIG_DIRECTORIES` (`.husky`, `.idea`, `.vscode`, `.devcontainer`) and the
+  names of `CONFIG_FILE_NAMES` (`tsconfig*.json`, `sonar-project.properties`,
+  `renovate.json`, `dependabot.yml`, `biome.json`, `turbo.json`…). CI workflows
+  are not config files.
+
+A file expanded by hand stays expanded until you leave the pull request's diff.
+A fork of
 [Roxi3906's script](https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files).
 
 ### [`github/find-active-forks.user.js`](../userscripts/github/find-active-forks.user.js)
