@@ -33,6 +33,7 @@ The manager checks each script’s source for a higher `@version`.
 | GitHub | [Hide repositories from notifications](https://greasyfork.org/en/scripts/604909-github-hide-repositories-from-notifications) — a **Hide** button per repository | [Install](https://update.greasyfork.org/scripts/604909.user.js) |
 | GitHub | [Hide bots on pull requests](https://greasyfork.org/en/scripts/604910-github-hide-bots-on-pull-requests) — hide bot and AI comments, resolved threads and events | [Install](https://update.greasyfork.org/scripts/604910.user.js) |
 | GitHub | [README tab](https://greasyfork.org/en/scripts/605019-github-readme-tab) — the README in its own tab, Code shows the files only | [Install](https://update.greasyfork.org/scripts/605019.user.js) |
+| GitHub | Repository insights — lines of code, age, commit activity, bus factor and dependency files in the repository sidebar, without a GitHub token | [Install](https://raw.githubusercontent.com/g-ongenae/userscripts/main/userscripts/github/repo-insights.user.js) ¹ |
 | GitHub | [Useful forks](https://greasyfork.org/en/scripts/609956-github-useful-forks) — a **Useful** button in repository headers, opening useful-forks, a fork of [bethro's script](https://gist.github.com/bethropolis/31185edb520f0a64769881653ec0b757) | [Install](https://update.greasyfork.org/scripts/609956.user.js) |
 | GitHub | [Zoom pull request images](https://greasyfork.org/en/scripts/606351-github-zoom-pull-request-images) — image files as thumbnails, hover a picture to see it bigger | [Install](https://update.greasyfork.org/scripts/606351.user.js) |
 | Google Maps | [Compare routes](https://greasyfork.org/en/scripts/608318-google-maps-compare-routes/) — open two trips with the same starting point and travel mode | [Install](https://update.greasyfork.org/scripts/608318.user.js) |
@@ -55,6 +56,9 @@ The manager checks each script’s source for a higher `@version`.
 | YouTube | [Fold related videos](https://greasyfork.org/en/scripts/604921-youtube-fold-related-videos) — the video takes the right column's space | [Install](https://update.greasyfork.org/scripts/604921.user.js) |
 | YouTube | [Keyboard shortcuts](https://greasyfork.org/en/scripts/606350-youtube-keyboard-shortcuts) — move between comments, reply, show replies | [Install](https://update.greasyfork.org/scripts/606350.user.js) |
 | YouTube | [Subscriptions on the home page](https://greasyfork.org/en/scripts/604922-youtube-subscriptions-on-the-home-page) — your channels instead of an empty feed | [Install](https://update.greasyfork.org/scripts/604922.user.js) |
+
+¹ Not on Greasy Fork yet: a rewrite of [Devanathan Sabapathy's script](https://greasyfork.org/scripts/584774)
+that needs no GitHub token, installed and updated from this repository.
 
 What each script does, in detail, and the settings at the top of some of them:
 [docs/scripts.md](docs/scripts.md).
