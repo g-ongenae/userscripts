@@ -91,7 +91,6 @@ named `<name>.<pattern>.<ext>`, with the patterns of `TEST_FILE_PATTERNS`
 `pnpm-lock.yaml`). A file expanded by hand stays expanded until you leave the
 pull request's diff. A fork of
 [Roxi3906's script](https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files).
-It is not published on Greasy Fork.
 
 ### [`github/find-active-forks.user.js`](../userscripts/github/find-active-forks.user.js)
 

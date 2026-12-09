@@ -2,13 +2,15 @@
 // @name         GitHub — Collapse Files
 // @namespace    https://github.com/g-ongenae/userscripts
 // @forked-from  https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files
-// @version      0.2.0
+// @version      0.2.1
 // @description  Automatically collapse files in GitHub PR diffs, with dynamic loading and manual expansion support.
 // @description:fr  Réduit automatiquement les fichiers dans les diffs de PR GitHub, avec prise en charge du chargement dynamique et de l'expansion manuelle.
 // @author       Roxi3906, g-ongenae
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/github/collapse-files.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @updateURL    https://update.greasyfork.org/scripts/609947.meta.js
+// @downloadURL  https://update.greasyfork.org/scripts/609947.user.js
 // @match        https://github.com/*
 // @grant        none
 // @run-at       document-idle
