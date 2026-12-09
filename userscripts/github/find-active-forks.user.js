@@ -1,13 +1,18 @@
 // ==UserScript==
-// @namespace    https://greasyfork.org/users/297963
-// @name         GitHub - Find active Forks button
-// @author       Celuni
-// @description  Adds a button to find active Forks
-// @description:fr Ajoute un bouton pour trouver les forks actifs d’un dépôt GitHub.
-// @version      2.1.2
-// @match        https://github.com/*
+// @name         GitHub — Find Active Forks
+// @namespace    https://github.com/g-ongenae/userscripts
+// @forked-from  https://greasyfork.org/scripts/397171
+// @version      3.0.0
+// @description  Adds an Active forks button to GitHub repository headers, opening active-forks for the repository.
+// @description:fr  Ajoute un bouton Active forks aux en-têtes des dépôts GitHub, qui ouvre active-forks pour le dépôt.
+// @author       Celuni, g-ongenae
+// @license      MIT
+// @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/github/find-active-forks.user.js
+// @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @match        https://github.com/*/*
 // @grant        none
 // @run-at       document-idle
+// @noframes
 // ==/UserScript==
 
 (() => {
@@ -25,19 +30,21 @@
   };
 
   // Current React header first, legacy header (e.g. GitHub Enterprise) as a fallback.
-  const findActionsList = () =>
-    document.querySelector('ul[data-testid="repo-header-actions"]') ??
-    document.querySelector('#repository-container-header ul.pagehead-actions') ??
-    document.querySelector('ul.pagehead-actions');
+  const findForkButton = () =>
+    document.querySelector('ul[data-testid="repo-header-actions"] [data-testid="fork-button"]') ??
+    document.getElementById('repo-network-counter');
+
+  // "0", "24", "1.2k": only an exact zero means there is nothing to search.
+  const hasForks = (forkButton) => {
+    const counter = forkButton.querySelector('[data-component="CounterLabel"]') ?? forkButton;
+    return counter.textContent.trim() !== '0';
+  };
 
   // Copy the classes of GitHub's own Fork button so ours looks native,
   // without hard-coding Primer's generated class names.
   const classOf = (root, selector) => root?.querySelector(selector)?.className ?? '';
 
-  const buildButton = (actions, href) => {
-    const reference =
-      actions.querySelector('[data-testid="fork-button"]') ?? actions.querySelector('[data-component="Button"]');
-
+  const buildButton = (forkButton, href) => {
     const link = document.createElement('a');
     link.id = BUTTON_ID;
     link.href = href;
@@ -45,15 +52,15 @@
     link.rel = 'noopener noreferrer';
     link.title = 'Find active forks (techgaun/active-forks)';
 
-    if (reference) {
-      link.className = reference.className;
+    if (forkButton.dataset.component === 'Button') {
+      link.className = forkButton.className;
       link.dataset.component = 'Button';
-      link.dataset.size = reference.dataset.size ?? 'small';
-      link.dataset.variant = reference.dataset.variant ?? 'default';
+      link.dataset.size = forkButton.dataset.size ?? 'small';
+      link.dataset.variant = forkButton.dataset.variant ?? 'default';
       link.innerHTML =
-        `<span data-component="buttonContent" class="${classOf(reference, '[data-component="buttonContent"]')}">` +
-        `<span data-component="leadingVisual" class="${classOf(reference, '[data-component="leadingVisual"]')}">${FORK_ICON}</span>` +
-        `<span data-component="text" class="${classOf(reference, '[data-component="text"]')}">Active forks</span>` +
+        `<span data-component="buttonContent" class="${classOf(forkButton, '[data-component="buttonContent"]')}">` +
+        `<span data-component="leadingVisual" class="${classOf(forkButton, '[data-component="leadingVisual"]')}">${FORK_ICON}</span>` +
+        `<span data-component="text" class="${classOf(forkButton, '[data-component="text"]')}">Active forks</span>` +
         '</span>';
     } else {
       // Legacy header
@@ -67,20 +74,25 @@
   };
 
   const inject = () => {
-    const actions = findActionsList();
+    const existing = document.getElementById(BUTTON_ID);
+    const forkButton = findForkButton();
     const repo = getRepo();
-    if (!actions || !repo) return;
+    if (!forkButton || !repo || !hasForks(forkButton)) {
+      existing?.closest('li')?.remove();
+      return;
+    }
 
     const href = `https://techgaun.github.io/active-forks/index.html#${repo}`;
+    const actions = forkButton.closest('ul');
+    if (!actions) return;
 
-    const existing = document.getElementById(BUTTON_ID);
     if (existing && actions.contains(existing)) {
       if (existing.getAttribute('href') !== href) existing.href = href;
       return;
     }
     existing?.closest('li')?.remove();
 
-    actions.append(buildButton(actions, href));
+    actions.append(buildButton(forkButton, href));
   };
 
   // GitHub navigates without full page loads and React re-renders the header,

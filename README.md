@@ -56,7 +56,7 @@ The manager checks each script’s source for a higher `@version`.
 | YouTube | [Keyboard shortcuts](https://greasyfork.org/en/scripts/606350-youtube-keyboard-shortcuts) — move between comments, reply, show replies | [Install](https://update.greasyfork.org/scripts/606350.user.js) |
 | YouTube | [Subscriptions on the home page](https://greasyfork.org/en/scripts/604922-youtube-subscriptions-on-the-home-page) — your channels instead of an empty feed | [Install](https://update.greasyfork.org/scripts/604922.user.js) |
 
-¹ Not on Greasy Fork: a rewrite of [Celuni's script](https://greasyfork.org/scripts/397171),
+¹ Not on Greasy Fork yet: a fork of [Celuni's script](https://greasyfork.org/scripts/397171),
 installed and updated from this repository.
 
 What each script does, in detail, and the settings at the top of some of them:
