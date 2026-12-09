@@ -198,7 +198,7 @@ Adds a **Useful** button before the **Fork** button of GitHub repository
 headers, opening [useful-forks](https://useful-forks.github.io/) for the
 repository in a new tab. It is left out when the repository has no fork. A
 fork of [bethro's script](https://gist.github.com/bethropolis/31185edb520f0a64769881653ec0b757)
-for GitHub's current header. It is not published on Greasy Fork.
+for GitHub's current header.
 
 ## Google
 
