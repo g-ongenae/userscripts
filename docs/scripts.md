@@ -245,8 +245,7 @@ failed requests, prefixed with `[Repository insights]`.
 
 A rewrite of
 [Devanathan Sabapathy's script](https://greasyfork.org/scripts/584774), under
-its Apache-2.0 license, for GitHub's current sidebar. It is not published on
-Greasy Fork yet.
+its Apache-2.0 license, for GitHub's current sidebar.
 
 ### [`github/useful-forks.user.js`](../userscripts/github/useful-forks.user.js)
 

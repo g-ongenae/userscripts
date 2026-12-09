@@ -2,13 +2,15 @@
 // @name         GitHub — Repository insights
 // @namespace    https://github.com/g-ongenae/userscripts
 // @forked-from  https://greasyfork.org/scripts/584774-github-repo-insights
-// @version      1.0.1
+// @version      1.0.2
 // @description  Adds an Insights section to the sidebar of GitHub repositories: lines of code, age, commit activity, bus factor and dependency files. No GitHub token: it reads the data GitHub's own pages use.
 // @description:fr  Ajoute une section Insights à la barre latérale des dépôts GitHub : lignes de code, âge, activité des commits, bus factor et fichiers de dépendances. Sans jeton GitHub : il lit les données qu’utilisent les pages de GitHub.
 // @author       Devanathan Sabapathy, g-ongenae
 // @license      Apache-2.0
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/github/repo-insights.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @updateURL    https://update.greasyfork.org/scripts/610041.meta.js
+// @downloadURL  https://update.greasyfork.org/scripts/610041.user.js
 // @match        https://github.com/*
 // @grant        none
 // @run-at       document-idle
