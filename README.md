@@ -23,6 +23,7 @@ The manager checks each script’s source for a higher `@version`.
 | Deezer | [Mini lyrics](https://greasyfork.org/en/scripts/608323-deezer-mini-lyrics) — synced lyrics and song details for Firefox Mini Window | [Install](https://update.greasyfork.org/scripts/608323.user.js) |
 | Deezer | [Pitch monitor](https://greasyfork.org/en/scripts/608349-deezer-pitch-monitor) — compare the song’s estimated note with your voice on a live chart | [Install](https://update.greasyfork.org/scripts/608349.user.js) |
 | Demonic Scans | [Favorites](https://greasyfork.org/en/scripts/606012-demonic-scans-favorites) — a favorites list without an account, made for a phone | [Install](https://update.greasyfork.org/scripts/606012.user.js) |
+| GitHub | Collapse files — fold test files and lockfiles in pull request diffs | [Install](https://raw.githubusercontent.com/g-ongenae/userscripts/main/userscripts/github/collapse-files.user.js) ² |
 | GitHub | Find active forks — an **Active forks** button in repository headers | [Install](https://raw.githubusercontent.com/g-ongenae/userscripts/main/userscripts/github/find-active-forks.user.js) ¹ |
 | GitHub | [Fold comments](https://greasyfork.org/en/scripts/604905-github-fold-comments) — fold reviews and comments of pull requests and issues | [Install](https://update.greasyfork.org/scripts/604905.user.js) |
 | GitHub | [Fold profile sections](https://greasyfork.org/en/scripts/604906-github-fold-profile-sections) — fold the README and pinned repositories of profiles | [Install](https://update.greasyfork.org/scripts/604906.user.js) |
@@ -53,6 +54,9 @@ The manager checks each script’s source for a higher `@version`.
 | YouTube | [Subscriptions on the home page](https://greasyfork.org/en/scripts/604922-youtube-subscriptions-on-the-home-page) — your channels instead of an empty feed | [Install](https://update.greasyfork.org/scripts/604922.user.js) |
 
 ¹ Not on Greasy Fork: a rewrite of [Celuni's script](https://greasyfork.org/scripts/397171),
+installed and updated from this repository.
+
+² Not on Greasy Fork: a fork of [Roxi3906's script](https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files),
 installed and updated from this repository.
 
 What each script does, in detail, and the settings at the top of some of them:

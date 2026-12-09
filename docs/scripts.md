@@ -81,6 +81,18 @@ storage on that browser only: clearing the site's data erases them.
 
 ## GitHub
 
+### [`github/collapse-files.user.js`](../userscripts/github/collapse-files.user.js)
+
+Collapses test files and lockfiles in GitHub pull request diffs (**Files
+changed**), including those loaded later as the page scrolls. Test files are
+named `<name>.<pattern>.<ext>`, with the patterns of `TEST_FILE_PATTERNS`
+(`test`, `spec`, `e2e`, `e2e-spec`); lockfiles are the names of
+`LOCKFILE_NAMES` (`Cargo.lock`, `package-lock.json`, `yarn.lock`,
+`pnpm-lock.yaml`). A file expanded by hand stays expanded until you leave the
+pull request's diff. A fork of
+[Roxi3906's script](https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files).
+It is not published on Greasy Fork.
+
 ### [`github/find-active-forks.user.js`](../userscripts/github/find-active-forks.user.js)
 
 Adds an **Active forks** button to GitHub repository headers, opening
