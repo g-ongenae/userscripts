@@ -25,7 +25,7 @@ The manager checks each script’s source for a higher `@version`.
 | Demonic Scans | [Declutter](https://greasyfork.org/en/scripts/609625-demonic-scans-declutter) — hide subscription prompts, the Discord widget, and other clutter on the home page and in the chapter reader | [Install](https://update.greasyfork.org/scripts/609625.user.js) |
 | Demonic Scans | [Favorites](https://greasyfork.org/en/scripts/606012-demonic-scans-favorites) — a favorites list without an account, made for a phone | [Install](https://update.greasyfork.org/scripts/606012.user.js) |
 | GitHub | [Collapse files](https://greasyfork.org/en/scripts/609947-github-collapse-files) — fold test files and lockfiles in pull request diffs | [Install](https://update.greasyfork.org/scripts/609947.user.js) |
-| GitHub | Find active forks — an **Active forks** button in repository headers | [Install](https://raw.githubusercontent.com/g-ongenae/userscripts/main/userscripts/github/find-active-forks.user.js) ¹ |
+| GitHub | [Find active forks](https://greasyfork.org/en/scripts/609960-github-find-active-forks) — an **Active forks** button in repository headers, opening active-forks, a fork of [Celuni's script](https://greasyfork.org/scripts/397171) | [Install](https://update.greasyfork.org/scripts/609960.user.js) |
 | GitHub | [Fold comments](https://greasyfork.org/en/scripts/604905-github-fold-comments) — fold reviews and comments of pull requests and issues | [Install](https://update.greasyfork.org/scripts/604905.user.js) |
 | GitHub | [Fold profile sections](https://greasyfork.org/en/scripts/604906-github-fold-profile-sections) — fold the README and pinned repositories of profiles | [Install](https://update.greasyfork.org/scripts/604906.user.js) |
 | GitHub | [Hide the Agents tab](https://greasyfork.org/en/scripts/604907-github-hide-the-agents-tab) — hide the Agents tab and the Copilot buttons | [Install](https://update.greasyfork.org/scripts/604907.user.js) |
@@ -55,9 +55,6 @@ The manager checks each script’s source for a higher `@version`.
 | YouTube | [Fold related videos](https://greasyfork.org/en/scripts/604921-youtube-fold-related-videos) — the video takes the right column's space | [Install](https://update.greasyfork.org/scripts/604921.user.js) |
 | YouTube | [Keyboard shortcuts](https://greasyfork.org/en/scripts/606350-youtube-keyboard-shortcuts) — move between comments, reply, show replies | [Install](https://update.greasyfork.org/scripts/606350.user.js) |
 | YouTube | [Subscriptions on the home page](https://greasyfork.org/en/scripts/604922-youtube-subscriptions-on-the-home-page) — your channels instead of an empty feed | [Install](https://update.greasyfork.org/scripts/604922.user.js) |
-
-¹ Not on Greasy Fork yet: a fork of [Celuni's script](https://greasyfork.org/scripts/397171),
-installed and updated from this repository.
 
 What each script does, in detail, and the settings at the top of some of them:
 [docs/scripts.md](docs/scripts.md).

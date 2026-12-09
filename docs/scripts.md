@@ -106,7 +106,7 @@ Adds an **Active forks** button to GitHub repository headers, opening
 [active-forks](https://techgaun.github.io/active-forks/) for the repository in
 a new tab. It is left out when the repository has no fork. A fork of
 [Celuni's script](https://greasyfork.org/scripts/397171) for GitHub's current
-header. It is not published on Greasy Fork yet.
+header.
 
 ### [`github/fold-comments.user.js`](../userscripts/github/fold-comments.user.js)
 

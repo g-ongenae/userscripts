@@ -9,6 +9,8 @@
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/github/find-active-forks.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @updateURL    https://update.greasyfork.org/scripts/609960.meta.js
+// @downloadURL  https://update.greasyfork.org/scripts/609960.user.js
 // @match        https://github.com/*/*
 // @grant        none
 // @run-at       document-idle
