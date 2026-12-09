@@ -213,6 +213,40 @@ when it has one (unless reached through **Code**); directories open on their
 files. Where the page has no README (a repository or directory without one, a
 404 page), the tab is greyed out and Code is shown.
 
+### [`github/repo-insights.user.js`](../userscripts/github/repo-insights.user.js)
+
+Adds an **Insights** section under **About** in the sidebar of GitHub
+repositories:
+
+- **Lines of code**: lines added minus lines deleted over the history of the
+  default branch, in every file (lockfiles and generated files included).
+  GitHub does not count them for its largest repositories (shown as —).
+- **Age**: since the repository was created.
+- **Commits**: commits in the last 4 weeks, and a bar per week over the last
+  26 weeks.
+- **Bus factor**: the fewest contributors who made 80% of the commits
+  (`BUS_FACTOR_SHARE`).
+- **Dependency files**: the manifests found anywhere in the default branch
+  (`package.json`, `go.mod`, `Cargo.toml`, `pyproject.toml`…).
+- Labels for an archived repository, a fork, a single maintainer, or no commit
+  in 4 weeks with open issues.
+
+It needs no GitHub token: instead of the REST API (60 requests an hour without
+a token), it reads the data GitHub's own pages use (the repository page, the
+**Insights** graphs and the **Go to file** list), with your session, so it also
+works on private repositories you can see. GitHub computes the graphs' data on
+the first request: until then a row shows **computing…** and the next visit
+fetches it again. The data is kept for 30 minutes (`FRESH_MS`), and older data
+up to a day old is shown, marked **cached**, while it is fetched again; it is
+stored in github.com's local storage. On very large repositories, the
+contributors' data GitHub sends weighs tens of megabytes (28 MB for Linux). When nothing
+can be read, the section says **Unavailable** and the browser console lists the
+failed requests, prefixed with `[Repository insights]`.
+
+A rewrite of
+[Devanathan Sabapathy's script](https://greasyfork.org/scripts/584774), under
+its Apache-2.0 license, for GitHub's current sidebar.
+
 ### [`github/useful-forks.user.js`](../userscripts/github/useful-forks.user.js)
 
 Adds a **Useful** button before the **Fork** button of GitHub repository
