@@ -54,6 +54,9 @@ The header of a published script follows this shape:
   A script that is not on Greasy Fork leaves them out and updates from its raw
   URL on `main`.
 - **`@grant none`** and **`@noframes`** unless the script needs otherwise.
+- **A script forked from someone else's** keeps the original author in
+  `@author` (`Original, g-ongenae`) and links its source with `@forked-from`;
+  its README row and its section in [scripts.md](scripts.md) credit it too.
 
 ## Checks
 
