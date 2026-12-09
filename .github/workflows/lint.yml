@@ -9,7 +9,7 @@ on:
 
 jobs:
   javascript:
-    name: ESLint, Prettier and tests
+    name: Oxlint, Oxfmt and tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
           cache: npm
 
       # Neither tool needs an install script to run.
-      - name: Install ESLint and Prettier
+      - name: Install development dependencies
         run: npm ci --ignore-scripts
 
       - name: Check formatting and lint JavaScript files

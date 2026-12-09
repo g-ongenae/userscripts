@@ -6,10 +6,10 @@ How to change a userscript, check it and publish it on Greasy Fork.
 
 ```text
 userscripts/<website>/<name>.user.js   # one folder per website, no website prefix in the name
-.github/workflows/lint.yml             # ESLint, Prettier and the @version check
-.github/scripts/                       # the @version check and its tests (Node.js)
-eslint.config.mjs, .prettierrc.json    # lint and format rules
-package.json, package-lock.json        # npm scripts, pinned ESLint and Prettier
+.github/workflows/lint.yml             # Oxlint, Oxfmt and the @version check
+.github/scripts/                       # the syntax check, @version check and tests (Node.js)
+.oxlintrc.json, .oxfmtrc.json          # lint and format rules
+package.json, package-lock.json        # npm scripts, pinned Oxlint and Oxfmt
 ```
 
 A script is a single classic browser script with a `// ==UserScript==` header
@@ -61,20 +61,25 @@ The header of a published script follows this shape:
 ## Checks
 
 ```bash
-npm ci --ignore-scripts                 # once: install ESLint and Prettier into node_modules/
-npm run lint                            # ESLint findings and Prettier differences
-npm run lint:fix                        # apply ESLint's fixes, then reformat in place
+npm ci --ignore-scripts                 # install development dependencies
+npm run lint                            # run Oxlint and check formatting with Oxfmt
+npm run lint:fix                        # apply Oxlint's fixes, then format with Oxfmt
 npm run check-versions -- origin/main   # version check: working tree against main
 npm test                                # test the version check
 ```
 
-- **ESLint** runs its recommended rules (`eslint.config.mjs`); userscripts are
-  checked as classic browser scripts, with Firefox's `exportFunction` as a
-  known global.
-- **Prettier** (`.prettierrc.json`): single quotes, lines of up to 120
-  characters.
+- **Oxlint** (`.oxlintrc.json`) uses browser globals for userscripts, including
+  Firefox's `exportFunction`, and Node.js globals for the CI scripts and the
+  rail data builder. Declare userscript-manager globals in the override for
+  the script that uses them. Both lint commands also check that userscripts
+  parse as classic browser scripts.
+- **Oxfmt** (`.oxfmtrc.json`) formats `.js`, `.mjs` and `.mts` files with
+  single quotes and a print width of 120 characters.
 - **The version check** fails when a script changed since the merge base with
   the given branch without a higher `@version`. Added scripts are not checked.
+
+Oxlint and Oxfmt are pinned to npm releases that run on the development host's
+x86-64 CPU without AVX.
 
 [`.github/workflows/lint.yml`](../.github/workflows/lint.yml) runs `npm run lint`,
 `npm test` and the version check on every push to `main` and every pull request.
