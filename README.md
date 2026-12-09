@@ -33,6 +33,7 @@ The manager checks each script’s source for a higher `@version`.
 | GitHub | [Hide repositories from notifications](https://greasyfork.org/en/scripts/604909-github-hide-repositories-from-notifications) — a **Hide** button per repository | [Install](https://update.greasyfork.org/scripts/604909.user.js) |
 | GitHub | [Hide bots on pull requests](https://greasyfork.org/en/scripts/604910-github-hide-bots-on-pull-requests) — hide bot and AI comments, resolved threads and events | [Install](https://update.greasyfork.org/scripts/604910.user.js) |
 | GitHub | [README tab](https://greasyfork.org/en/scripts/605019-github-readme-tab) — the README in its own tab, Code shows the files only | [Install](https://update.greasyfork.org/scripts/605019.user.js) |
+| GitHub | Useful forks — a **Useful** button in repository headers, opening useful-forks | [Install](https://raw.githubusercontent.com/g-ongenae/userscripts/main/userscripts/github/useful-forks.user.js) ² |
 | GitHub | [Zoom pull request images](https://greasyfork.org/en/scripts/606351-github-zoom-pull-request-images) — image files as thumbnails, hover a picture to see it bigger | [Install](https://update.greasyfork.org/scripts/606351.user.js) |
 | Google Maps | [Compare routes](https://greasyfork.org/en/scripts/608318-google-maps-compare-routes/) — open two trips with the same starting point and travel mode | [Install](https://update.greasyfork.org/scripts/608318.user.js) |
 | Google Meet | [Float call controls](https://greasyfork.org/en/scripts/604911-google-meet-float-call-controls) — videos take the whole window | [Install](https://update.greasyfork.org/scripts/604911.user.js) |
@@ -56,6 +57,9 @@ The manager checks each script’s source for a higher `@version`.
 | YouTube | [Subscriptions on the home page](https://greasyfork.org/en/scripts/604922-youtube-subscriptions-on-the-home-page) — your channels instead of an empty feed | [Install](https://update.greasyfork.org/scripts/604922.user.js) |
 
 ¹ Not on Greasy Fork: a rewrite of [Celuni's script](https://greasyfork.org/scripts/397171),
+installed and updated from this repository.
+
+² Not on Greasy Fork: a fork of [bethro's script](https://gist.github.com/bethropolis/31185edb520f0a64769881653ec0b757),
 installed and updated from this repository.
 
 What each script does, in detail, and the settings at the top of some of them:

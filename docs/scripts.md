@@ -192,6 +192,14 @@ when it has one (unless reached through **Code**); directories open on their
 files. Where the page has no README (a repository or directory without one, a
 404 page), the tab is greyed out and Code is shown.
 
+### [`github/useful-forks.user.js`](../userscripts/github/useful-forks.user.js)
+
+Adds a **Useful** button before the **Fork** button of GitHub repository
+headers, opening [useful-forks](https://useful-forks.github.io/) for the
+repository in a new tab. It is left out when the repository has no fork. A
+fork of [bethro's script](https://gist.github.com/bethropolis/31185edb520f0a64769881653ec0b757)
+for GitHub's current header. It is not published on Greasy Fork.
+
 ## Google
 
 ### [`google/maps-compare-routes.user.js`](../userscripts/google/maps-compare-routes.user.js)
