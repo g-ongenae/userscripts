@@ -505,6 +505,15 @@ pages the Bits, upgrade and gift sub buttons, the goals, the goal and
 leaderboard banner atop the chat and the Bits, points and bonus buttons under
 it.
 
+## X / Twitter
+
+### [`twitter/nitter-redirect.user.js`](../userscripts/twitter/nitter-redirect.user.js)
+
+Open a public post or profile on `x.com` or `twitter.com` to redirect directly
+to the same path on `xitter.cf`. The script also handles mobile links, profile
+media and replies tabs, and post links with `/i/status/` or `/i/web/status/`.
+It preserves the link’s query string and fragment.
+
 ## YouTube
 
 ### [`youtube/comment-buttons.user.js`](../userscripts/youtube/comment-buttons.user.js)
