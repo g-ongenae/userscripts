@@ -152,6 +152,16 @@ in the README toolbar, the Copilot panel button of the pull request header, the
 **Ask about this diff** button of each file in the pull request diff, and the
 **Ask Copilot about this file** button of the file view.
 
+### [`github/hide-comment-toolbar.user.js`](../userscripts/github/hide-comment-toolbar.user.js)
+
+Hides the formatting buttons of GitHub comment boxes (heading, bold, italic,
+quote, code, link, lists, mention, reference and slash commands), the
+**Saved replies** button and the **Paste, drop, or click to add files** button.
+The **Add a suggestion** button of pull request diff comments stays. Keyboard
+shortcuts such as Cmd/Ctrl+B still format the text, and pasting or dropping a
+file on the text area still attaches it. The classic conversation
+(`?overview=false`) keeps its toolbar.
+
 ### [`github/hide-sidebar-sections.user.js`](../userscripts/github/hide-sidebar-sections.user.js)
 
 Hides the **Projects**, **Milestone**, **Development** and **Notifications**
