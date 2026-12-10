@@ -2,11 +2,13 @@
 // @name         GitHub — Hide comment formatting buttons
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.0
+// @version      1.0.1
 // @description  Hides the formatting buttons (heading, bold, italic, quote, code, link, lists, mention, reference, slash commands), the saved replies button and the "Paste, drop, or click to add files" button of GitHub comment boxes. The "Add a suggestion" button of pull request diff comments stays, and keyboard shortcuts, pasting and dropping files still work.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/github/hide-comment-toolbar.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @updateURL    https://update.greasyfork.org/scripts/610210.meta.js
+// @downloadURL  https://update.greasyfork.org/scripts/610210.user.js
 // @match        https://github.com/*
 // @run-at       document-start
 // @noframes
