@@ -2,9 +2,9 @@
 // @name         GitHub — Hide the Agents tab
 // @namespace    https://github.com/g-ongenae/dotfiles
 // @author       g-ongenae
-// @version      1.6.0
-// @description  Hides the "Agents" tab of the repository navigation bar, its entry in the overflow menu shown on narrow windows, and Copilot buttons in the page header (including its dropdown), repository README toolbar, pull request header and file diffs, and file view.
-// @description:fr Masque l’onglet « Agents » de la navigation du dépôt GitHub, y compris dans le menu affiché quand la fenêtre est étroite. Masque aussi les boutons Copilot dans l’en-tête de la page (y compris son menu), la barre d’outils du README du dépôt, l’en-tête et les fichiers modifiés des pull requests, et l’affichage d’un fichier.
+// @version      1.7.0
+// @description  Hides the "Agents" tab of the repository navigation bar, its entry in the overflow menu shown on narrow windows, and Copilot buttons in the page header (including its dropdown), repository README toolbar, pull request header and file diffs, file view, and comment box toolbar.
+// @description:fr Masque l’onglet « Agents » de la navigation du dépôt GitHub, y compris dans le menu affiché quand la fenêtre est étroite. Masque aussi les boutons Copilot dans l’en-tête de la page (y compris son menu), la barre d’outils du README du dépôt, l’en-tête et les fichiers modifiés des pull requests, l’affichage d’un fichier et la barre d’outils des commentaires.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/github/hide-agents-tab.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
@@ -66,6 +66,11 @@
   // with the tooltip, matching the CSS module class without its generated suffix.
   const COPILOT_README =
     'div:is([class^="readmeHeaderSlot__"], [class*=" readmeHeaderSlot__"]):has(> button > svg.octicon-copilot)';
+  // The Copilot menu button leading the toolbar of comment boxes (pull request description,
+  // comments, reviews): unlabelled too, so matched by its icon. The divider after it (past its
+  // tooltip) goes too, so the toolbar doesn't start with a stray separator
+  const COPILOT_COMMENT_BUTTON = '[role="toolbar"][aria-label="Formatting tools"] button:has(> svg.octicon-copilot)';
+  const COPILOT_COMMENT = `${COPILOT_COMMENT_BUTTON}, ${COPILOT_COMMENT_BUTTON} + [data-component="Tooltip"] + [data-component="ActionBar.VerticalDivider"]`;
 
   // ---------- Styles ----------
   // Injected at document-start so the tab never flashes
@@ -80,6 +85,7 @@
     ${COPILOT_DIFF_WRAPPER} { display: none !important; }
     ${COPILOT_FILE} { display: none !important; }
     ${COPILOT_README} { display: none !important; }
+    ${COPILOT_COMMENT} { display: none !important; }
   `;
   (document.head || document.documentElement).appendChild(style);
 })();
