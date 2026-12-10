@@ -2,7 +2,7 @@
 
 Userscripts that declutter, add keyboard shortcuts, or extend the sites I use
 every day, including À portée de tram, GitHub, Google Maps, Meet and Slides,
-LinkedIn, Slack, YouTube, Twitch, Reddit, Hacker News, Deezer, Demonic Scans, Jinka and SeLoger.
+LinkedIn, Slack, YouTube, Twitch, Reddit, Hacker News, Deezer, Demonic Scans, Jinka, SeLoger and X / Twitter.
 
 Each userscript has a single install entry point. Published scripts are available on
 [Greasy Fork](https://greasyfork.org/en/users/1663163-guillaume-ongenae).
@@ -52,6 +52,7 @@ The manager checks each script’s source for a higher `@version`.
 | Slack | [Fold sidebar](https://greasyfork.org/en/scripts/604918-slack-fold-sidebar) — a button folding the sidebar | [Install](https://update.greasyfork.org/scripts/604918.user.js) |
 | Slack | [Upload shortcut](https://greasyfork.org/en/scripts/604919-slack-upload-shortcut) — Cmd/Ctrl+U opens the file picker | [Install](https://update.greasyfork.org/scripts/604919.user.js) |
 | Twitch | [Followed channels on the home page](https://greasyfork.org/en/scripts/604920-twitch-followed-channels-on-the-home-page) — no carousel, no recommendations | [Install](https://update.greasyfork.org/scripts/604920.user.js) |
+| X / Twitter | [Redirect to Nitter](https://greasyfork.org/en/scripts/610121-x-twitter-redirect-to-nitter) — open public posts and profiles on `xitter.cf` | [Install](https://update.greasyfork.org/scripts/610121.user.js) |
 | YouTube | [Comment icon buttons](https://greasyfork.org/en/scripts/606338-youtube-comment-icon-buttons) — translate and read more as icons next to Reply | [Install](https://update.greasyfork.org/scripts/606338.user.js) |
 | YouTube | [Fold related videos](https://greasyfork.org/en/scripts/604921-youtube-fold-related-videos) — the video takes the right column's space | [Install](https://update.greasyfork.org/scripts/604921.user.js) |
 | YouTube | [Keyboard shortcuts](https://greasyfork.org/en/scripts/606350-youtube-keyboard-shortcuts) — move between comments, reply, show replies | [Install](https://update.greasyfork.org/scripts/606350.user.js) |
