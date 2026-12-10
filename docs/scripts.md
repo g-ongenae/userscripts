@@ -259,6 +259,17 @@ A rewrite of
 [Devanathan Sabapathy's script](https://greasyfork.org/scripts/584774), under
 its Apache-2.0 license, for GitHub's current sidebar.
 
+### [`github/upload-shortcut.user.js`](../userscripts/github/upload-shortcut.user.js)
+
+Makes **Cmd+U** (**Ctrl+U** off macOS) open the file picker of the GitHub
+comment box being typed in, like its **Paste, drop, or click to add files**
+button: comments, review comments, and pull request and issue descriptions,
+in the React editor and the classic conversation. It still works when
+[`hide-comment-toolbar.user.js`](#githubhide-comment-toolbaruserjs) hides that
+button, and leaves the shortcut alone outside comment boxes.
+
+Settings: `MODIFIER`.
+
 ### [`github/useful-forks.user.js`](../userscripts/github/useful-forks.user.js)
 
 Adds a **Useful** button before the **Fork** button of GitHub repository
