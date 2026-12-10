@@ -257,6 +257,28 @@ for GitHub's current header.
 
 ## Google
 
+### [`google/maps-commute-heatmap.user.js`](../userscripts/google/maps-commute-heatmap.user.js)
+
+Finds neighborhoods within walking, cycling or driving range of up to five
+destinations. To install this unpublished script, paste its source into a new
+script in Violentmonkey or Tampermonkey. On Google Maps (`google.com` or
+`google.fr`), select a place or drop a pin, open **Commute heat map**, and
+add the destination. Close the panel and repeat for other destinations.
+You can also enter latitude and longitude or explicitly add the map center.
+
+Create a free [HeiGIT API key](https://account.heigit.org/), paste it under
+**Routing API key**, and select **Generate heat map**. The map opens in the
+Google Maps tab and uses OpenStreetMap tiles. The script sends the destination
+coordinates, travel mode and API key to openrouteservice in one request.
+The key, destinations and travel mode are saved in your userscript manager.
+
+Colors show 10-minute bands for the slowest of your commutes, measured from
+each possible home location to its destinations. A green area means every
+destination is close. An uncolored area falls outside the shared 60-minute
+range. Click a location to see estimated time bands and Google Maps directions
+for each trip. Estimates use the street and path network. For scheduled
+public transit, use a timetable-based map such as [TravelTime](https://app.traveltime.com/).
+
 ### [`google/maps-compare-routes.user.js`](../userscripts/google/maps-compare-routes.user.js)
 
 Adds **Compare routes** to Google Maps on `google.com` and `google.fr`. Enter a

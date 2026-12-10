@@ -84,6 +84,17 @@
       }
     },
     {
+      "files": ["userscripts/google/maps-commute-heatmap.user.js"],
+      "globals": {
+        "GM_getResourceText": "readonly",
+        "GM_getValue": "readonly",
+        "GM_setValue": "readonly",
+        "GM_xmlhttpRequest": "readonly",
+        "L": "readonly",
+        "polygonClipping": "readonly"
+      }
+    },
+    {
       "files": ["userscripts/jinka/transport-map.user.js"],
       "globals": {
         "GM_getValue": "readonly",
