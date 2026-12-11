@@ -128,6 +128,11 @@ a new tab. It is left out when the repository has no fork. A fork of
 [Celuni's script](https://greasyfork.org/scripts/397171) for GitHub's current
 header.
 
+### [`github/fix-diff-overflow.user.js`](../userscripts/github/fix-diff-overflow.user.js)
+
+Removes the extra page-wide horizontal scrollbar in GitHub's new **Files
+changed** view in Firefox. Long lines can still scroll inside individual diffs.
+
 ### [`github/fold-comments.user.js`](../userscripts/github/fold-comments.user.js)
 
 Adds a chevron button to the header of each review, comment, review comment and
