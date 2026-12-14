@@ -2,9 +2,9 @@
 // @name         GitHub — Collapse Files
 // @namespace    https://github.com/g-ongenae/userscripts
 // @forked-from  https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files
-// @version      0.3.0
-// @description  Collapse deleted files, lockfiles, test files and config files in GitHub PR diffs, and tag each one after its name.
-// @description:fr  Réduit les fichiers supprimés, lockfiles, fichiers de test et de configuration dans les diffs de PR GitHub, et les étiquette après leur nom.
+// @version      0.4.0
+// @description  Collapse deleted files, lockfiles, test files and config files in GitHub PR and compare diffs, and tag each one after its name.
+// @description:fr  Réduit les fichiers supprimés, lockfiles, fichiers de test et de configuration dans les diffs de PR et de comparaison GitHub, et les étiquette après leur nom.
 // @author       Roxi3906, g-ongenae
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/github/collapse-files.user.js
@@ -75,7 +75,9 @@
   const manuallyExpanded = new Set();
   let scheduled = false;
 
-  const diffRoute = () => location.pathname.match(/^\/[^/]+\/[^/]+\/pull\/\d+\/(?:changes|files)(?:\/.*)?$/)?.[0] || '';
+  // Pull request diffs (classic /files, React /changes) and compare views (/compare/<base>...<head>, classic markup).
+  const diffRoute = () =>
+    location.pathname.match(/^\/[^/]+\/[^/]+\/(?:pull\/\d+\/(?:changes|files)(?:\/.*)?|compare\/.+)$/)?.[0] || '';
 
   // The React view's heading is right-to-left (to cut long paths on the left): the badge goes after it, not in it.
   const pathLink = (header) =>
