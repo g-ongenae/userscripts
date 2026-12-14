@@ -2,7 +2,7 @@
 // @name         GitHub — Mermaid Viewer
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.0
+// @version      1.0.1
 // @description  Preview Mermaid diagrams in JSDoc and Markdown on GitHub and compare changes side by side. Clicking a badge sends the diagram to mermaid.ink.
 // @description:fr  Prévisualise les diagrammes Mermaid dans la JSDoc et le Markdown sur GitHub et compare les modifications côte à côte. Un clic sur le bouton envoie le diagramme à mermaid.ink.
 // @license      MIT
@@ -412,57 +412,64 @@
     return blocks;
   }
 
-  // ── Mermaid Live / mermaid.ink URL encoding (pako state format) ────────
-
-  async function encodeMermaidState(code) {
-    const state = {
-      code,
-      mermaid: { theme: 'default' },
-      autoSync: true,
-      updateDiagram: true,
-    };
-    const stream = new Response(JSON.stringify(state)).body.pipeThrough(new CompressionStream('deflate'));
-    const deflated = new Uint8Array(await new Response(stream).arrayBuffer());
-    let binary = '';
-    deflated.forEach((b) => (binary += String.fromCharCode(b)));
+  // Mermaid Live and mermaid.ink both accept URL-safe base64 JSON.
+  function base64Url(binary) {
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
+  async function compressState(json) {
+    const stream = new Response(json).body.pipeThrough(new CompressionStream('deflate'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return `pako:${base64Url(binary)}`;
+  }
+
   // GitHub blocks direct images from mermaid.ink. Request the SVG through
-  // the userscript manager and keep it in an image, outside the page DOM.
+  // the userscript manager and display it as an image, never inline markup.
   let previewId = 0;
   async function preview(code, image, link) {
     const id = previewId;
     image.removeAttribute('src');
-    link.removeAttribute('href');
     image.alt = 'Loading diagram…';
+    const json = JSON.stringify({ code, mermaid: { theme: 'default' }, autoSync: true, updateDiagram: true });
+    // Convert UTF-8 percent escapes to bytes for btoa, even in sandboxes
+    // without TextEncoder, Response or CompressionStream.
+    const binary = encodeURIComponent(json).replace(/%([\da-f]{2})/gi, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    );
+    let state = base64Url(binary);
+    link.href = `https://mermaid.live/edit#base64:${state}`;
+
+    // Shorten long URLs when possible. A missing or restricted stream API
+    // must never prevent either the editor link or the preview request.
+    if (state.length > 1800) {
+      try {
+        state = await compressState(json);
+      } catch {
+        // Keep the uncompressed state.
+      }
+      if (id !== previewId) return;
+    }
+
     const failed = () => {
       if (id === previewId) image.alt = 'Preview unavailable. Try opening the diagram in Mermaid Live.';
     };
     try {
-      const state = await encodeMermaidState(code);
-      if (id !== previewId) return;
-      link.href = `https://mermaid.live/edit#pako:${state}`;
       GM_xmlhttpRequest({
         method: 'GET',
-        url: `https://mermaid.ink/svg/pako:${state}`,
+        url: `https://mermaid.ink/svg/${state}`,
         anonymous: true,
-        responseType: 'arraybuffer',
+        responseType: 'text',
         timeout: 30000,
         onerror: failed,
         ontimeout: failed,
-        onload({ status, response }) {
+        onload({ status, responseText }) {
           if (id !== previewId) return;
-          if (status !== 200) return failed();
-          const reader = new FileReader();
-          reader.onerror = failed;
-          reader.onload = () => {
-            if (id !== previewId) return;
-            image.alt = 'Mermaid diagram';
-            image.onerror = failed;
-            image.src = reader.result;
-          };
-          reader.readAsDataURL(new Blob([response], { type: 'image/svg+xml' }));
+          if (status !== 200 || !responseText) return failed();
+          image.alt = 'Mermaid diagram';
+          image.onerror = failed;
+          image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(responseText)}`;
         },
       });
     } catch {
