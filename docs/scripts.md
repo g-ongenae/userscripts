@@ -242,8 +242,12 @@ repositories:
 - **Age**: since the repository was created.
 - **Commits**: commits in the last 4 weeks, and a bar per week over the last
   26 weeks.
-- **Bus factor**: the fewest contributors who made 80% of the commits
-  (`BUS_FACTOR_SHARE`).
+- **Bus factor**: the fewest people who made 80% of the commits
+  (`BUS_FACTOR_SHARE`) after excluding recognized bots and AI accounts.
+  Both counts use the top contributors GitHub returns. A dash means no
+  human commits were found in that list.
+- **AI contributions** appears when the list includes a recognized AI account.
+  AI assistance credited only to a person is invisible to this check.
 - **Dependency files**: the manifests found anywhere in the default branch
   (`package.json`, `go.mod`, `Cargo.toml`, `pyproject.toml`…).
 - Labels for an archived repository, a fork, a single maintainer, or no commit

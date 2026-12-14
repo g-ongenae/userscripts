@@ -2,7 +2,7 @@
 // @name         GitHub — Repository insights
 // @namespace    https://github.com/g-ongenae/userscripts
 // @forked-from  https://greasyfork.org/scripts/584774-github-repo-insights
-// @version      1.0.2
+// @version      1.1.0
 // @description  Adds an Insights section to the sidebar of GitHub repositories: lines of code, age, commit activity, bus factor and dependency files. No GitHub token: it reads the data GitHub's own pages use.
 // @description:fr  Ajoute une section Insights à la barre latérale des dépôts GitHub : lignes de code, âge, activité des commits, bus factor et fichiers de dépendances. Sans jeton GitHub : il lit les données qu’utilisent les pages de GitHub.
 // @author       Devanathan Sabapathy, g-ongenae
@@ -26,6 +26,7 @@
 
   const PANEL_ID = 'repo-insights';
   const CACHE_PREFIX = 'repo-insights:';
+  const CACHE_VERSION = 2;
   const FRESH_MS = 30 * 60 * 1000; // refetch after 30 minutes
   const STALE_MS = 24 * 60 * 60 * 1000; // show older data (marked "cached") for up to a day while refetching
   const PENDING_RETRIES = 5; // GitHub answers 202 while it computes a repository's statistics
@@ -148,16 +149,45 @@
     return frequency.reduce((sum, [, added, deleted]) => sum + added + deleted, 0);
   };
 
+  // Match account names exactly so a provider name inside a person's login doesn't count.
+  const BOT_ACCOUNTS = new Set(['dependabot', 'renovate', 'github-actions', 'greenkeeper']);
+  const AI_ACCOUNTS = new Set([
+    'claude',
+    'claude-code',
+    'copilot',
+    'copilot-swe-agent',
+    'github-copilot',
+    'codex',
+    'openai-codex',
+    'chatgpt-codex-connector',
+    'cursoragent',
+    'cursor',
+    'devin-ai-integration',
+    'gemini-code-assist',
+    'google-labs-jules',
+  ]);
+
   const parseContributors = (contributors) => {
     if (!Array.isArray(contributors) || !contributors.length) return null;
-    const sorted = contributors.toSorted((a, b) => b.total - a.total);
+    let hasAI = false;
+    const sorted = contributors.filter(({ author, total }) => {
+      if (!(total > 0)) return false;
+      const login = author?.login?.toLowerCase() ?? '';
+      if (AI_ACCOUNTS.has(login.replace(/\[bot\]$/, ''))) {
+        hasAI = true;
+        return false;
+      }
+      return author?.type?.toLowerCase() !== 'bot' && !/(?:\[bot\]|-bot)$/.test(login) && !BOT_ACCOUNTS.has(login);
+    });
+    sorted.sort((a, b) => b.total - a.total);
     const total = sorted.reduce((sum, c) => sum + c.total, 0);
     let busFactor = 0;
     let cumulated = 0;
     while (busFactor < sorted.length && cumulated < total * BUS_FACTOR_SHARE) cumulated += sorted[busFactor++].total;
     return {
+      hasAI,
       busFactor,
-      top: sorted[0].author?.login ?? null,
+      top: sorted[0]?.author?.login ?? null,
       count: sorted.length,
     };
   };
@@ -231,7 +261,7 @@
   const readCache = (repo) => {
     try {
       const entry = JSON.parse(localStorage.getItem(CACHE_PREFIX + repo));
-      return entry?.data && Date.now() - entry.ts < STALE_MS ? entry : null;
+      return entry?.version === CACHE_VERSION && entry.data && Date.now() - entry.ts < STALE_MS ? entry : null;
     } catch {
       return null;
     }
@@ -245,7 +275,7 @@
         const entry = JSON.parse(localStorage.getItem(key));
         if (!entry || now - entry.ts > STALE_MS) localStorage.removeItem(key);
       }
-      localStorage.setItem(CACHE_PREFIX + repo, JSON.stringify({ ts: now, data }));
+      localStorage.setItem(CACHE_PREFIX + repo, JSON.stringify({ version: CACHE_VERSION, ts: now, data }));
     } catch {
       // Storage full or blocked: the panel still shows the fresh data.
     }
@@ -347,15 +377,6 @@
     return text && text !== '0' ? text : null;
   };
 
-  // The contributors' statistics only list the top contributors (100 to 500),
-  // the sidebar's Contributors section counts them all.
-  const contributorTotal = () => {
-    const heading = [...document.querySelectorAll('[class*="PageLayout-Pane"] h2')].find((h) =>
-      h.textContent.trim().startsWith('Contributors'),
-    );
-    return heading?.querySelector('[data-component="CounterLabel"]')?.textContent.trim() || null;
-  };
-
   // A row for a statistic still loading, being computed, or out of reach.
   const missingRow = (label, value) => {
     if (value === LOADING) return row(label, '…', 'ri-muted');
@@ -403,17 +424,19 @@
     }
 
     const contributors = typeof data.contributors === 'object' ? data.contributors : null;
-    if (contributors) {
+    if (contributors?.busFactor) {
       const { busFactor, top } = contributors;
       const color = busFactor === 1 ? 'ri-danger' : busFactor === 2 ? 'ri-attention' : 'ri-success';
-      let value = `${busFactor} of ${contributorTotal() ?? contributors.count} contributors`;
+      let value = `${busFactor} of ${contributors.count} contributors`;
       if (busFactor === 1 && top) {
         const link = el('a', '', top);
         link.href = `/${top}`;
         value = el('span', '', '1 person (', link, ')');
       }
-      const title = `Fewest contributors who made ${BUS_FACTOR_SHARE * 100}% of the commits of the default branch`;
+      const title = `Fewest contributors accounting for ${BUS_FACTOR_SHARE * 100}% of default branch commits among GitHub’s top contributors, excluding recognized bots and AI accounts`;
       rows.push(row('Bus factor', value, color, title));
+    } else if (contributors) {
+      rows.push(row('Bus factor', '—', 'ri-muted', 'No human commits found in GitHub’s contributor statistics'));
     } else {
       rows.push(missingRow('Bus factor', data.contributors));
     }
@@ -433,6 +456,7 @@
     if (repo?.isArchived) chips.push(el('span', 'ri-chip ri-attention', 'archived'));
     if (repo?.isFork) chips.push(el('span', 'ri-chip ri-muted', 'fork'));
     if (contributors?.busFactor === 1) chips.push(el('span', 'ri-chip ri-danger', 'solo maintainer'));
+    if (contributors?.hasAI) chips.push(el('span', 'ri-chip ri-muted', 'AI contributions'));
     const issues = openIssues();
     if (recent === 0 && issues) {
       chips.push(el('span', 'ri-chip ri-danger', `inactive, ${issues} open issue${issues === '1' ? '' : 's'}`));
