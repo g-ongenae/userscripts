@@ -177,6 +177,28 @@ sections of the sidebar of GitHub pull requests (the Overview preview and the
 classic conversation) and issues, leaving the reviewers, assignees, labels and
 participants.
 
+### [`github/mermaid-viewer.user.js`](../userscripts/github/mermaid-viewer.user.js)
+
+A port of [Mermaid JSDoc Viewer for GitHub](https://github.com/g-ongenae/mermaid-jsdoc-viewer-for-github).
+Disable the extension when using this script to avoid duplicate badges.
+
+Click 📊 beside a Mermaid fence in a JavaScript or TypeScript JSDoc comment
+or in Markdown source (`?plain=1`) to preview the diagram. Scroll to zoom,
+drag to pan, double-click to reset and press Escape to close. Click 🔀 to
+compare the old and new diagrams when the contents changed. Scroll, drag
+or double-click in either pane independently. The toolbar zoom and reset
+buttons affect both panes together.
+
+Works in unified and split pull request diffs (`/files` and `/changes`),
+commits and comparisons. Expand hidden lines until the entire fenced block
+is visible on the new side. Deleted diagrams have no badge.
+
+Clicking a badge sends the diagram text (both versions for 🔀) to
+`mermaid.ink` for rendering, including in private repositories. GitHub blocks
+direct images from that domain, so the script requests them through
+`GM_xmlhttpRequest`. **Open in Mermaid Live** opens the selected version
+in the editor at `mermaid.live`.
+
 ### [`github/notifications-hide-repos.user.js`](../userscripts/github/notifications-hide-repos.user.js)
 
 Adds a **Hide** button to the header of each repository group of the GitHub
