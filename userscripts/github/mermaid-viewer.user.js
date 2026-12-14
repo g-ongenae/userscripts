@@ -2,7 +2,7 @@
 // @name         GitHub — Mermaid Viewer
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.1
+// @version      1.0.2
 // @description  Preview Mermaid diagrams in JSDoc and Markdown on GitHub and compare changes side by side. Clicking a badge sends the diagram to mermaid.ink.
 // @description:fr  Prévisualise les diagrammes Mermaid dans la JSDoc et le Markdown sur GitHub et compare les modifications côte à côte. Un clic sur le bouton envoie le diagramme à mermaid.ink.
 // @license      MIT
@@ -432,7 +432,9 @@
     const id = previewId;
     image.removeAttribute('src');
     image.alt = 'Loading diagram…';
-    const json = JSON.stringify({ code, mermaid: { theme: 'default' }, autoSync: true, updateDiagram: true });
+    // Mermaid Live parses the config field as JSON after decoding the outer state.
+    const mermaid = JSON.stringify({ theme: 'default' });
+    const json = JSON.stringify({ code, mermaid, autoSync: true, updateDiagram: true });
     // Convert UTF-8 percent escapes to bytes for btoa, even in sandboxes
     // without TextEncoder, Response or CompressionStream.
     const binary = encodeURIComponent(json).replace(/%([\da-f]{2})/gi, (_, hex) =>
