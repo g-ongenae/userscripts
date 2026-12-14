@@ -2,7 +2,7 @@
 // @name         GitHub — Mermaid Viewer
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.2
+// @version      1.0.3
 // @description  Preview Mermaid diagrams in JSDoc and Markdown on GitHub and compare changes side by side. Clicking a badge sends the diagram to mermaid.ink.
 // @description:fr  Prévisualise les diagrammes Mermaid dans la JSDoc et le Markdown sur GitHub et compare les modifications côte à côte. Un clic sur le bouton envoie le diagramme à mermaid.ink.
 // @license      MIT
@@ -132,12 +132,7 @@
       }
     }
 
-    /* Compare (before/after) mode: hide the single-diagram controls, show the
-       two-pane comparison instead. */
-    #gmjv-modal.gmjv-compare-mode #gmjv-modal-live-link,
-    #gmjv-modal.gmjv-compare-mode #gmjv-zoom-out,
-    #gmjv-modal.gmjv-compare-mode #gmjv-zoom-reset,
-    #gmjv-modal.gmjv-compare-mode #gmjv-zoom-in {
+    #gmjv-modal.gmjv-compare-mode #gmjv-modal-live-link {
       display: none;
     }
     #gmjv-modal.gmjv-compare-mode #gmjv-compare-heading {
@@ -175,32 +170,30 @@
       }
     }
 
-    #gmjv-viewport {
-      position: relative;
+    .gmjv-viewport {
       flex: 1;
+      min-height: 0;
+      align-self: stretch;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: grab;
+      touch-action: none;
+      user-select: none;
     }
-    #gmjv-viewport.gmjv-dragging {
+    .gmjv-viewport.gmjv-dragging {
       cursor: grabbing;
     }
-
-    #gmjv-diagram {
-      max-width: 90%;
-      max-height: 90%;
-      user-select: none;
-      -webkit-user-drag: none;
+    .gmjv-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
     }
-    #gmjv-diagram.gmjv-zooming {
-      position: absolute;
-      top: 0;
-      left: 0;
-      max-width: none;
-      max-height: none;
-      transform-origin: 0 0;
+    #gmjv-viewport img {
+      width: 90%;
+      height: 90%;
     }
 
     /* Before/after comparison view */
@@ -260,13 +253,6 @@
       .gmjv-compare-after .gmjv-compare-label {
         color: #7ee787;
       }
-    }
-
-    .gmjv-compare-img {
-      max-width: 100%;
-      flex: 1;
-      min-height: 0;
-      object-fit: contain;
     }
 
     .gmjv-compare-live-link {
@@ -749,6 +735,71 @@
 
   // ── Preview modal (zoom/pan viewport) ───────────────────────────────────
 
+  function setupViewport(viewport) {
+    const image = viewport.querySelector('img');
+    let scale = 1;
+    let x = 0;
+    let y = 0;
+    let drag = null;
+
+    function apply() {
+      image.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+
+    function reset() {
+      drag = null;
+      viewport.classList.remove('gmjv-dragging');
+      scale = 1;
+      x = y = 0;
+      image.style.transform = '';
+    }
+
+    // The fitted image and its transform origin are centered in the viewport.
+    // Keep the point under the cursor fixed while scaling around it.
+    function zoom(factor, px = 0, py = 0) {
+      if (!viewport.clientWidth || !image.src) return;
+      const next = Math.min(10, Math.max(0.05, scale * factor));
+      x = px + (x - px) * (next / scale);
+      y = py + (y - py) * (next / scale);
+      scale = next;
+      apply();
+    }
+
+    viewport.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        const rect = viewport.getBoundingClientRect();
+        zoom(
+          event.deltaY < 0 ? 1.1 : 1 / 1.1,
+          event.clientX - rect.left - rect.width / 2,
+          event.clientY - rect.top - rect.height / 2,
+        );
+      },
+      { passive: false },
+    );
+
+    viewport.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || drag || !image.src) return;
+      viewport.setPointerCapture(event.pointerId);
+      drag = { id: event.pointerId, x: event.clientX - x, y: event.clientY - y };
+      viewport.classList.add('gmjv-dragging');
+    });
+    viewport.addEventListener('pointermove', (event) => {
+      if (drag?.id !== event.pointerId) return;
+      x = event.clientX - drag.x;
+      y = event.clientY - drag.y;
+      apply();
+    });
+    viewport.addEventListener('lostpointercapture', (event) => {
+      if (drag?.id !== event.pointerId) return;
+      drag = null;
+      viewport.classList.remove('gmjv-dragging');
+    });
+    viewport.addEventListener('dblclick', reset);
+    return { zoom, reset };
+  }
+
   let modalEls = null;
 
   function ensureModal() {
@@ -772,20 +823,24 @@
             <button id="gmjv-close" type="button" title="Close">✕</button>
           </div>
         </div>
-        <div id="gmjv-viewport">
+        <div id="gmjv-viewport" class="gmjv-viewport">
           <img id="gmjv-diagram" alt="Mermaid diagram" />
         </div>
         <div id="gmjv-compare">
           <div class="gmjv-compare-pane gmjv-compare-before">
             <div class="gmjv-compare-label">Before</div>
-            <img class="gmjv-compare-img" id="gmjv-diagram-before" alt="Diagram before change" />
+            <div class="gmjv-viewport">
+              <img class="gmjv-compare-img" id="gmjv-diagram-before" alt="Diagram before change" />
+            </div>
             <a class="gmjv-compare-live-link" id="gmjv-compare-live-before" target="_blank" rel="noopener noreferrer"
               >Open in Mermaid Live ↗</a
             >
           </div>
           <div class="gmjv-compare-pane gmjv-compare-after">
             <div class="gmjv-compare-label">After</div>
-            <img class="gmjv-compare-img" id="gmjv-diagram-after" alt="Diagram after change" />
+            <div class="gmjv-viewport">
+              <img class="gmjv-compare-img" id="gmjv-diagram-after" alt="Diagram after change" />
+            </div>
             <a class="gmjv-compare-live-link" id="gmjv-compare-live-after" target="_blank" rel="noopener noreferrer"
               >Open in Mermaid Live ↗</a
             >
@@ -795,93 +850,12 @@
     `;
     document.body.appendChild(overlay);
 
-    const viewport = overlay.querySelector('#gmjv-viewport');
-    const diagram = overlay.querySelector('#gmjv-diagram');
-
-    let scale = 1;
-    let x = 0;
-    let y = 0;
-    let zoomActive = false;
-    let dragging = false;
-    let startX = 0;
-    let startY = 0;
-
-    function apply() {
-      diagram.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
-    }
-
-    function ensureZoomMode() {
-      if (zoomActive) return;
-      const vRect = viewport.getBoundingClientRect();
-      const iRect = diagram.getBoundingClientRect();
-      diagram.classList.add('gmjv-zooming');
-      diagram.style.width = `${iRect.width}px`;
-      diagram.style.height = `${iRect.height}px`;
-      x = iRect.left - vRect.left;
-      y = iRect.top - vRect.top;
-      scale = 1;
-      zoomActive = true;
-      apply();
-    }
-
-    function resetZoom() {
-      zoomActive = false;
-      diagram.classList.remove('gmjv-zooming');
-      diagram.style.transform = '';
-      diagram.style.width = '';
-      diagram.style.height = '';
-    }
-
-    function zoomAt(factor, clientX, clientY) {
-      if (!diagram.naturalWidth) return;
-      ensureZoomMode();
-      const rect = viewport.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
-      const newScale = Math.min(10, Math.max(0.05, scale * factor));
-      x = px - ((px - x) / scale) * newScale;
-      y = py - ((py - y) / scale) * newScale;
-      scale = newScale;
-      apply();
-    }
-
-    viewport.addEventListener(
-      'wheel',
-      (e) => {
-        e.preventDefault();
-        zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX, e.clientY);
-      },
-      { passive: false },
-    );
-
-    viewport.addEventListener('mousedown', (e) => {
-      if (!diagram.naturalWidth) return;
-      ensureZoomMode();
-      dragging = true;
-      startX = e.clientX - x;
-      startY = e.clientY - y;
-      viewport.classList.add('gmjv-dragging');
-    });
-    window.addEventListener('mousemove', (e) => {
-      if (!dragging) return;
-      x = e.clientX - startX;
-      y = e.clientY - startY;
-      apply();
-    });
-    window.addEventListener('mouseup', () => {
-      dragging = false;
-      viewport.classList.remove('gmjv-dragging');
-    });
-    viewport.addEventListener('dblclick', resetZoom);
-
-    overlay.querySelector('#gmjv-zoom-in').addEventListener('click', () => {
-      const rect = viewport.getBoundingClientRect();
-      zoomAt(1.2, rect.left + rect.width / 2, rect.top + rect.height / 2);
-    });
-    overlay.querySelector('#gmjv-zoom-out').addEventListener('click', () => {
-      const rect = viewport.getBoundingClientRect();
-      zoomAt(1 / 1.2, rect.left + rect.width / 2, rect.top + rect.height / 2);
-    });
+    const views = Array.from(overlay.querySelectorAll('.gmjv-viewport'), setupViewport);
+    const resetZoom = () => views.forEach((view) => view.reset());
+    overlay.querySelector('#gmjv-zoom-in').addEventListener('click', () => views.forEach((view) => view.zoom(1.2)));
+    overlay
+      .querySelector('#gmjv-zoom-out')
+      .addEventListener('click', () => views.forEach((view) => view.zoom(1 / 1.2)));
     overlay.querySelector('#gmjv-zoom-reset').addEventListener('click', resetZoom);
 
     function close() {
@@ -899,7 +873,7 @@
 
     modalEls = {
       overlay,
-      diagram,
+      diagram: overlay.querySelector('#gmjv-diagram'),
       liveLink: overlay.querySelector('#gmjv-modal-live-link'),
       beforeDiagram: overlay.querySelector('#gmjv-diagram-before'),
       afterDiagram: overlay.querySelector('#gmjv-diagram-after'),

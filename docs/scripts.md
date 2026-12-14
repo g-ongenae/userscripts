@@ -185,7 +185,9 @@ Disable the extension when using this script to avoid duplicate badges.
 Click 📊 beside a Mermaid fence in a JavaScript or TypeScript JSDoc comment
 or in Markdown source (`?plain=1`) to preview the diagram. Scroll to zoom,
 drag to pan, double-click to reset and press Escape to close. Click 🔀 to
-compare the old and new diagrams when the contents changed.
+compare the old and new diagrams when the contents changed. Scroll, drag
+or double-click in either pane independently. The toolbar zoom and reset
+buttons affect both panes together.
 
 Works in unified and split pull request diffs (`/files` and `/changes`),
 commits and comparisons. Expand hidden lines until the entire fenced block
