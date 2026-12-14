@@ -92,9 +92,10 @@ storage on that browser only: clearing the site's data erases them.
 ### [`github/collapse-files.user.js`](../userscripts/github/collapse-files.user.js)
 
 Collapses deleted files, lockfiles, test files and config files in GitHub pull
-request diffs (**Files changed**, classic `/files` and new `/changes` views),
-including those loaded later as the page scrolls, and tags each one after its
-name: a red **deleted**, a grey **lock**, a green **test** or an orange
+request diffs (**Files changed**, classic `/files` and new `/changes` views)
+and compare views (`/compare/<base>...<head>`), including those loaded later as
+the page scrolls, and tags each one after its name: a red **deleted**, a grey
+**lock**, a green **test** or an orange
 **config**. A file gets one tag, in that order, so a deleted config file is
 tagged **deleted**.
 
@@ -116,7 +117,7 @@ tagged **deleted**.
   `renovate.json`, `dependabot.yml`, `biome.json`, `turbo.json`…). CI workflows
   are not config files.
 
-A file expanded by hand stays expanded until you leave the pull request's diff.
+A file expanded by hand stays expanded until you leave the diff.
 A fork of
 [Roxi3906's script](https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files).
 
