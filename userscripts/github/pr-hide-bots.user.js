@@ -2,7 +2,7 @@
 // @name         GitHub — Hide bots on pull requests
 // @namespace    https://github.com/g-ongenae/dotfiles
 // @author       g-ongenae
-// @version      1.1.4
+// @version      1.1.5
 // @description  Adds a "Hide bots" button to pull request conversations: it hides the comments and reviews of bots and AI reviewers (except SonarCloud, Socket and algoanbot), the replies written by Claude (Co-Authored-By: Claude … noreply@anthropic.com or 🤖 Generated with Claude Code), the @claude review and @coderabbitai review commands, the resolved threads and the timeline events, leaving the description, the commits, the human comments and the linked issues and pull requests. Works on the Overview preview (the button sits left of All / Unresolved / Mine) and on the classic conversation (in the page header). The choice is remembered.
 // @description:fr Ajoute un bouton aux pull requests GitHub pour masquer les commentaires et revues des bots et IA (sauf SonarCloud, Socket et algoanbot), les réponses de Claude, les commandes @claude review et @coderabbitai review, les fils résolus et les événements. La description, les commits, les commentaires humains et les liens vers les issues et pull requests restent visibles. Fonctionne dans l’aperçu et la conversation classique. Le choix est mémorisé.
 // @license      MIT
@@ -212,13 +212,17 @@
     { items: OVERVIEW_ITEM, classify: classifyOverview },
     { items: '.js-timeline-item', classify: classifyClassic },
   ];
+  // A comment being edited or replied to: its body is swapped for an editor, so it looks empty. Never
+  // hide it. Overview: the Markdown editor only exists while open. Classic: the edit and reply forms
+  // are always in the page, shown by these classes
+  const EDITOR = 'textarea[aria-label="Markdown value"], .is-comment-editing, .js-inline-comment-form-container.open';
   let count = 0;
 
   function mark() {
     count = 0;
     for (const { items, classify } of VIEWS)
       for (const item of document.querySelectorAll(items)) {
-        const hidden = new Set(classify(item));
+        const hidden = new Set(classify(item).filter((el) => !el.querySelector(EDITOR)));
         if (hidden.has(item)) count++;
         for (const el of item.querySelectorAll(`[${HIDE}]`)) if (!hidden.has(el)) el.removeAttribute(HIDE);
         item.toggleAttribute(HIDE, hidden.has(item));
