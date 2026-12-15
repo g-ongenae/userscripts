@@ -23,7 +23,7 @@ The header of a published script follows this shape:
 ```js
 // ==UserScript==
 // @name         Website — What it does
-// @namespace    https://github.com/g-ongenae/dotfiles
+// @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
 // @version      1.2.3
 // @description  One paragraph: what it hides, adds or changes.
@@ -41,9 +41,9 @@ The header of a published script follows this shape:
 
 - **`@name` and `@namespace` never change.** Userscript managers identify an
   installed script by the pair, and Greasy Fork warns when the namespace
-  changes on an update. The namespace still names the dotfiles repository,
-  where the scripts started; keep it as it is for existing scripts. A new
-  script can use `https://github.com/g-ongenae/userscripts`.
+  changes on an update. Every script uses
+  `https://github.com/g-ongenae/userscripts`; the scripts that started in the
+  dotfiles repository moved to it once, and keep it from now on.
 - **`@version` grows with every change**, even to the header alone. Managers
   and Greasy Fork only fetch a new copy when it is higher, so an edit published
   under the old number never reaches installed copies. CI enforces it (see

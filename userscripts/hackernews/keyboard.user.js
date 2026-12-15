@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Hacker News — Keyboard shortcuts
-// @namespace    https://github.com/g-ongenae/dotfiles
+// @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.2
+// @version      1.0.3
 // @description  Drives Hacker News from the keyboard: j / k (or ↓ / ↑) move between stories or comments, o opens the link in a new tab, d opens the discussion, f folds / unfolds the comment, n goes to the next page, . / t to the top, r reloads, h opens the home page and ? lists the shortcuts.
 // @description:fr Naviguez dans Hacker News au clavier. j / k (ou ↓ / ↑) parcourent les articles et commentaires. o ouvre le lien dans un nouvel onglet, d ouvre la discussion, f replie ou déplie le commentaire, n passe à la page suivante, . / t remonte en haut, r actualise la page, h ouvre l’accueil et ? liste les raccourcis.
 // @license      MIT

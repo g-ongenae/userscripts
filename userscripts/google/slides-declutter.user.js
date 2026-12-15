@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Google Slides — Declutter the editor
-// @namespace    https://github.com/g-ongenae/dotfiles
+// @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.2.3
+// @version      1.2.4
 // @description  Gives the slide more room in the Google Slides editor: folds away the insert rail on the right (Slide, Image, Media, Uploads, Convert to video — all still in the Insert menu) and hands its room to the slide, with a chevron at the end of the toolbar to bring it back (the choice is remembered); closes the "Enhance this slide" AI button under the slide whenever it shows up.
 // @description:fr Agrandit la diapositive dans l’éditeur Google Slides en repliant la barre d’insertion à droite. Ses commandes restent dans le menu Insertion. Un chevron au bout de la barre d’outils permet de la réafficher et le choix est mémorisé. Masque aussi le bouton d’IA « Améliorer cette diapositive » lorsqu’il apparaît sous la diapositive.
 // @license      MIT

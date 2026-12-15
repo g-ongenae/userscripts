@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube — Subscriptions on the home page
-// @namespace    https://github.com/g-ongenae/dotfiles
+// @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.4
+// @version      1.0.5
 // @description  When the YouTube home feed is empty (watch history off), shows your subscribed channels there as a grid of avatars instead of the "Your watch history is off" box. Channels with new videos come first and carry a dot.
 // @description:fr Lorsque l’accueil YouTube est vide parce que l’historique des vidéos regardées est désactivé, affiche vos abonnements en grille d’avatars à la place de l’encadré sur l’historique. Les chaînes qui ont publié de nouvelles vidéos apparaissent en premier, avec un point.
 // @license      MIT

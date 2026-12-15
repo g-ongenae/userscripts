@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Demonic Scans — Favorites
-// @namespace    https://github.com/g-ongenae/dotfiles
+// @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.2
+// @version      1.0.3
 // @description  Keeps a list of favorite titles on Demonic Scans, without an account: an Add to favorites button on each title, and a star in the navigation bar opening the list with the date of each title's latest chapter, most recent first. Made for a phone's browser.
 // @description:fr Permet de garder une liste de favoris sur Demonic Scans sans compte. Un bouton « Ajouter aux favoris » apparaît sur chaque titre. L’étoile de la barre de navigation ouvre la liste, classée par date de parution du dernier chapitre, du plus récent au plus ancien. Conçu pour les navigateurs mobiles.
 // @license      MIT

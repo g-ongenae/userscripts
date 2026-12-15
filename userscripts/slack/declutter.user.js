@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Slack — Declutter
-// @namespace    https://github.com/g-ongenae/dotfiles
+// @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.1.4
+// @version      1.1.5
 // @description  Hides the "Find a conversation" filter, the Huddles, Later/Saved and Directories entries of the sidebar, and the Help button of the top bar; folds image and file previews in messages by default.
 // @description:fr Masque le filtre « Rechercher une conversation », les entrées Appels d’équipe, Plus tard et Annuaires de la barre latérale, ainsi que le bouton Aide de la barre supérieure. Replie par défaut les aperçus d’images et de fichiers dans les messages.
 // @license      MIT
