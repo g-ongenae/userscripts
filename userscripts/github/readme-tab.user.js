@@ -2,7 +2,7 @@
 // @name         GitHub — README tab
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.2.3
+// @version      1.2.4
 // @description  Moves the README of GitHub repositories out of the Code tab into its own "README" tab, first in the repository navigation bar: Code shows the files only, README shows the README (and its License / Code of conduct tabs) instead of the files. The repository home opens on the README tab; the tab is disabled on pages without a README.
 // @description:fr Place le README des dépôts GitHub dans un onglet dédié, en tête de la barre de navigation. L’onglet Code affiche les fichiers et l’onglet README affiche le README avec ses sous-onglets Licence et Code de conduite. L’accueil du dépôt s’ouvre sur README. L’onglet est désactivé sur les pages sans README.
 // @license      MIT
@@ -156,6 +156,7 @@
   }
 
   const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+  const normalizePath = (pathname) => pathname.replace(/\/$/, '');
 
   // Capture phase, so GitHub's router never sees a click turned into a tab switch
   window.addEventListener(
@@ -175,8 +176,8 @@
         readme = true;
         history.replaceState(history.state, '', HASH);
       } else {
-        const target = new URL(link.href).pathname;
-        if (target !== location.pathname) {
+        const target = normalizePath(new URL(link.href).pathname);
+        if (target !== normalizePath(location.pathname)) {
           // From the other tabs and directories, Code goes to the home, on the files
           sessionStorage.setItem(CODE_KEY, target);
           return;
@@ -203,8 +204,9 @@
   function run() {
     // The repository home opens on the README, unless reached through the Code tab; directories
     // open on the files, being browsed through, unless their URL asks for the README
-    if (location.pathname !== path) {
-      path = location.pathname;
+    const currentPath = normalizePath(location.pathname);
+    if (currentPath !== path) {
+      path = currentPath;
       const viaCode = sessionStorage.getItem(CODE_KEY) === path;
       sessionStorage.removeItem(CODE_KEY);
       const home = path.split('/').filter(Boolean).length === 2;
