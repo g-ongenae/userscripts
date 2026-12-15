@@ -2,7 +2,7 @@
 // @name         GitHub — Fold comments
 // @namespace    https://github.com/g-ongenae/dotfiles
 // @author       g-ongenae
-// @version      1.1.3
+// @version      1.1.4
 // @description  Adds a chevron button to the header of each review, comment and description on GitHub pull requests (the Overview preview and the classic conversation) and issues: it folds the comment down to its header. Alt-click folds or unfolds every comment of the page. Each choice is remembered.
 // @description:fr Ajoute un chevron à l’en-tête des descriptions, commentaires et revues dans les issues et les pull requests GitHub (aperçu et conversation classique). Un clic replie le contenu sous l’en-tête. Alt+clic replie ou déplie tous les commentaires de la page. Chaque choix est mémorisé.
 // @license      MIT
@@ -118,14 +118,19 @@
   (document.head || document.documentElement).appendChild(style);
 
   // ---------- Toggle ----------
-  // A review contains the button of its comment: find each box's own by its id
-  const ownButton = (box, id) => box.querySelector(`.${BTN}[data-ghc-for="${CSS.escape(id)}"]`);
+  // Each box's own button (a review contains the button of its comment). Keyed by element, not by
+  // id: a comment just posted is rendered with a temporary id, then renamed in place to its real one
+  const buttons = new WeakMap();
+  function ownButton(box) {
+    const btn = buttons.get(box);
+    return btn && box.contains(btn) ? btn : null;
+  }
 
   function apply(box, id) {
     const isFolded = folded.has(id);
     // Only write on change: the page is re-scanned on every DOM change
     if (box.hasAttribute(FOLDED) !== isFolded) box.toggleAttribute(FOLDED, isFolded);
-    const btn = ownButton(box, id);
+    const btn = ownButton(box);
     if (btn && btn.getAttribute('aria-expanded') !== String(!isFolded)) {
       btn.setAttribute('aria-expanded', String(!isFolded));
       btn.title = `${isFolded ? 'Unfold' : 'Fold'} (Alt-click: all comments)`;
@@ -161,7 +166,6 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `${BTN} btn-octicon`;
-    btn.dataset.ghcFor = kind.id(box);
     btn.appendChild(chevron());
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -184,7 +188,11 @@
     for (const [kind, box] of boxes()) {
       const id = kind.id(box);
       if (!id) continue;
-      if (!ownButton(box, id)) kind.mount(box, makeButton(kind, box));
+      if (!ownButton(box)) {
+        const btn = makeButton(kind, box);
+        kind.mount(box, btn);
+        buttons.set(box, btn);
+      }
       apply(box, id);
     }
   }
