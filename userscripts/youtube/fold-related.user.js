@@ -2,7 +2,7 @@
 // @name         YouTube — Fold related videos
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.1.5
+// @version      1.1.6
 // @description  Folds the right column of a YouTube video (filter chips and related videos) so the video takes its space; a small round button on the right edge unfolds it. The choice is remembered.
 // @description:fr Replie la colonne de droite d’une vidéo YouTube (filtres et vidéos associées) pour agrandir la vidéo. Un petit bouton rond sur le bord droit permet de réafficher la colonne. Le choix est mémorisé.
 // @license      MIT
@@ -31,7 +31,7 @@
   // Something the user opened on purpose keeps the column visible while folded
   const IN_USE = [
     'ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]',
-    '#playlist:not([hidden])',
+    '#playlist:not([hidden]):not([collapsed])', // an expanded playlist, not the collapsed "Next:" bar of a mix
     '#chat:not([hidden]):not([collapsed])',
   ].join(', ');
 

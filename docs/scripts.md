@@ -585,7 +585,9 @@ like **Like**:
 
 Folds the right column of a YouTube video (filter chips and related videos) so
 the video takes its space; a small round button on the right edge unfolds it,
-and the last state is remembered.
+and the last state is remembered. A panel opened on purpose (comments, transcript,
+chat, an expanded playlist) keeps the column visible; the collapsed "Next:" bar
+of a mix or playlist folds with it.
 
 ### [`youtube/home-subscriptions.user.js`](../userscripts/youtube/home-subscriptions.user.js)
 
