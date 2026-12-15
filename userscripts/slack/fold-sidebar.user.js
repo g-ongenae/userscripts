@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Slack — Fold sidebar
-// @namespace    https://github.com/g-ongenae/dotfiles
+// @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.4
+// @version      1.0.5
 // @description  Adds a button left of the back/forward arrows of Slack's top bar that folds the sidebar (workspace name, channels, DMs…) so the conversation takes its space. The choice is remembered.
 // @description:fr Ajoute un bouton à gauche des flèches de navigation dans la barre supérieure de Slack. Il replie la barre latérale (nom de l’espace de travail, canaux, messages directs…) pour donner plus de place à la conversation. Le choix est mémorisé.
 // @license      MIT

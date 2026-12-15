@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube — Fold related videos
-// @namespace    https://github.com/g-ongenae/dotfiles
+// @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.1.4
+// @version      1.1.5
 // @description  Folds the right column of a YouTube video (filter chips and related videos) so the video takes its space; a small round button on the right edge unfolds it. The choice is remembered.
 // @description:fr Replie la colonne de droite d’une vidéo YouTube (filtres et vidéos associées) pour agrandir la vidéo. Un petit bouton rond sur le bord droit permet de réafficher la colonne. Le choix est mémorisé.
 // @license      MIT
