@@ -2,7 +2,7 @@
 // @name         Slack — Fold sidebar
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.5
+// @version      1.0.6
 // @description  Adds a button left of the back/forward arrows of Slack's top bar that folds the sidebar (workspace name, channels, DMs…) so the conversation takes its space. The choice is remembered.
 // @description:fr Ajoute un bouton à gauche des flèches de navigation dans la barre supérieure de Slack. Il replie la barre latérale (nom de l’espace de travail, canaux, messages directs…) pour donner plus de place à la conversation. Le choix est mémorisé.
 // @license      MIT
@@ -33,14 +33,12 @@
   // ---------- Styles ----------
   // Injected at document-start so the sidebar never flashes before being folded.
   // Slack sizes the tab panel grid columns in a <style> of its own (sidebar, conversation and, when a thread
-  // is open, the thread pane). Keep its columns and let the conversation span the sidebar's column too.
-  const PRIMARY = 'p-view_contents--primary';
+  // is open, the thread pane), the sidebar's from --ia4-layout-sidebar-width, set inline on the tab panel.
+  // Some views, such as Threads, place their panes by grid line rather than by area name, so shrink the
+  // sidebar's column to nothing instead of renaming areas: the conversation then fills the space either way.
   const style = document.createElement('style');
   style.textContent = `
-    html[${FOLDED}] .p-ia4_client .p-client_workspace__tabpanel { grid-template-areas: '${PRIMARY} ${PRIMARY}' !important; }
-    html[${FOLDED}] .p-ia4_client .p-client_workspace__tabpanel:has(.p-view_contents--secondary) {
-      grid-template-areas: '${PRIMARY} ${PRIMARY} p-view_contents--secondary' !important;
-    }
+    html[${FOLDED}] .p-ia4_client .p-client_workspace__tabpanel { --ia4-layout-sidebar-width: 0px !important; }
     html[${FOLDED}] .p-ia4_client .p-view_contents--sidebar,
     html[${FOLDED}] .p-ia4_client__resizer--sidebar { display: none !important; }
     #${BUTTON_ID} { display: flex; align-self: center; margin-right: 4px; }
