@@ -60,6 +60,7 @@ The manager checks each script’s source for a higher `@version`.
 | YouTube | [Comment icon buttons](https://greasyfork.org/en/scripts/606338-youtube-comment-icon-buttons) — translate and read more as icons next to Reply | [Install](https://update.greasyfork.org/scripts/606338.user.js) |
 | YouTube | [Fold related videos](https://greasyfork.org/en/scripts/604921-youtube-fold-related-videos) — the video takes the right column's space | [Install](https://update.greasyfork.org/scripts/604921.user.js) |
 | YouTube | [Keyboard shortcuts](https://greasyfork.org/en/scripts/606350-youtube-keyboard-shortcuts) — move between comments, reply, show replies | [Install](https://update.greasyfork.org/scripts/606350.user.js) |
+| YouTube | [Pitch monitor](https://greasyfork.org/en/scripts/611399-youtube-pitch-monitor) — compare the video’s estimated note with your voice on a live chart | [Install](https://update.greasyfork.org/scripts/611399.user.js) |
 | YouTube | [Subscriptions on the home page](https://greasyfork.org/en/scripts/604922-youtube-subscriptions-on-the-home-page) — your channels instead of an empty feed | [Install](https://update.greasyfork.org/scripts/604922.user.js) |
 
 What each script does, in detail, and the settings at the top of some of them:

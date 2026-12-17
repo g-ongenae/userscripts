@@ -609,3 +609,19 @@ own shortcuts (Space, j, k, c, ., ?…) keep working as usual.
 | **h** | open the home page |
 | **Esc** | leave the reply box |
 | **H** (Shift+h) | list these shortcuts and YouTube's own |
+
+### [`youtube/pitch-monitor.user.js`](../userscripts/youtube/pitch-monitor.user.js)
+
+Play a video on a desktop YouTube watch page. Click the **Pitch monitor**
+waveform in the player controls, then **Video** to follow the music. If the
+browser asks you to share audio, select the YouTube tab and enable tab audio.
+Click **Voice** and allow microphone access to see what you sing. Use
+headphones to keep the music out of the microphone.
+
+The chart shows the last eight seconds. Amber bands mark the dominant pitch
+in the video and the teal line follows your voice. The comparison includes
+the octave and treats a difference of up to 20 cents as in tune. Instruments
+can dominate the mix, and chords or noise can leave gaps.
+
+Audio is analyzed locally. Click either input again to stop it. Closing the
+panel or leaving the watch page stops both inputs.
