@@ -2,12 +2,14 @@
 // @name         Google Calendar — Colored weekend days
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       swyter, g-ongenae
-// @version      2.0.0
+// @version      2.0.1
 // @description  Shades Saturday and Sunday in the day, week, custom and month views of Google Calendar: the day columns, the all-day row and the day headers. Follows the light and dark themes and any first day of the week.
 // @description:fr Colore le samedi et le dimanche dans les vues jour, semaine, personnalisée et mois de Google Agenda : colonnes des jours, ligne « toute la journée » et en-têtes. Suit les thèmes clair et sombre et le premier jour de la semaine choisi.
 // @license      MIT
 // @homepageURL  https://github.com/g-ongenae/userscripts/blob/main/userscripts/google/calendar-weekend-colors.user.js
 // @supportURL   https://github.com/g-ongenae/userscripts/issues
+// @updateURL    https://update.greasyfork.org/scripts/611624.meta.js
+// @downloadURL  https://update.greasyfork.org/scripts/611624.user.js
 // @forked-from  https://greasyfork.org/scripts/7322
 // @match        https://calendar.google.com/*
 // @run-at       document-start
