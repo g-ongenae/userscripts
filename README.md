@@ -1,7 +1,7 @@
 # userscripts
 
 Userscripts that declutter, add keyboard shortcuts, or extend the sites I use
-every day, including À portée de tram, GitHub, Google Maps, Meet and Slides,
+every day, including À portée de tram, GitHub, Google Calendar, Maps, Meet and Slides,
 LinkedIn, Slack, YouTube, Twitch, Reddit, Hacker News, Deezer, Demonic Scans, Jinka, SeLoger and X / Twitter.
 
 Each userscript has a single install entry point. Published scripts are available on
@@ -40,6 +40,7 @@ The manager checks each script’s source for a higher `@version`.
 | GitHub | [Upload shortcut](https://greasyfork.org/en/scripts/610216-github-upload-shortcut) — Cmd/Ctrl+U opens the file picker of the comment box being typed in | [Install](https://update.greasyfork.org/scripts/610216.user.js) |
 | GitHub | [Useful forks](https://greasyfork.org/en/scripts/609956-github-useful-forks) — a **Useful** button in repository headers, opening useful-forks, a fork of [bethro's script](https://gist.github.com/bethropolis/31185edb520f0a64769881653ec0b757) | [Install](https://update.greasyfork.org/scripts/609956.user.js) |
 | GitHub | [Zoom pull request images](https://greasyfork.org/en/scripts/606351-github-zoom-pull-request-images) — image files as thumbnails, hover a picture to see it bigger | [Install](https://update.greasyfork.org/scripts/606351.user.js) |
+| Google Calendar | [Colored weekend days](https://greasyfork.org/en/scripts/611624-google-calendar-colored-weekend-days) — shade Saturday and Sunday in the day, week and month views, a rewrite of [swyter's script](https://greasyfork.org/scripts/7322) | [Install](https://update.greasyfork.org/scripts/611624.user.js) |
 | Google Maps | [Compare routes](https://greasyfork.org/en/scripts/608318-google-maps-compare-routes/) — open two trips with the same starting point and travel mode | [Install](https://update.greasyfork.org/scripts/608318.user.js) |
 | Google Meet | [Float call controls](https://greasyfork.org/en/scripts/604911-google-meet-float-call-controls) — videos take the whole window | [Install](https://update.greasyfork.org/scripts/604911.user.js) |
 | Google Meet | [Keyboard shortcuts](https://greasyfork.org/en/scripts/604912-google-meet-keyboard-shortcuts) — chat, mute the call, layouts, reactions… | [Install](https://update.greasyfork.org/scripts/604912.user.js) |

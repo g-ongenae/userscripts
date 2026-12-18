@@ -312,6 +312,17 @@ for GitHub's current header.
 
 ## Google
 
+### [`google/calendar-weekend-colors.user.js`](../userscripts/google/calendar-weekend-colors.user.js)
+
+Shades Saturday and Sunday in the day, week, custom and month views of
+[Google Calendar](https://calendar.google.com/): the day columns, the all-day
+row and the day headers. The shade follows the light and dark themes and does
+not depend on the first day of the week. A rewrite of
+[swyter's script](https://greasyfork.org/scripts/7322), which matches
+Calendar's old `www.google.com/calendar` address and layout.
+
+Settings: `WEEKEND_DAYS` and `SHADE_PERCENT`.
+
 ### [`google/maps-compare-routes.user.js`](../userscripts/google/maps-compare-routes.user.js)
 
 Adds **Compare routes** to Google Maps on `google.com` and `google.fr`. Enter a
