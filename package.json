@@ -7,11 +7,13 @@
     "lint": "node .github/scripts/check-userscript-syntax.mjs && oxlint && oxfmt --check \"**/*.{js,mjs,mts}\"",
     "lint:fix": "node .github/scripts/check-userscript-syntax.mjs && oxlint --fix && oxfmt --write \"**/*.{js,mjs,mts}\"",
     "test": "node --test \".github/scripts/*.test.mjs\"",
-    "check-versions": "node .github/scripts/check-userscript-versions.mjs"
+    "check-versions": "node .github/scripts/check-userscript-versions.mjs",
+    "knip": "knip"
   },
   "devDependencies": {
     "csv-parse": "^7.0.3",
     "fflate": "^0.8.3",
+    "knip": "^6.56.2",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0"
   }

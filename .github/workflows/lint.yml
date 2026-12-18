@@ -26,6 +26,9 @@ jobs:
       - name: Check formatting and lint JavaScript files
         run: npm run lint
 
+      - name: Check for unused code and dependencies
+        run: npm run knip
+
       - name: Test the CI scripts
         run: npm test
 
