@@ -2,7 +2,7 @@
 // @name         Slack — Fold sidebar
 // @namespace    https://github.com/g-ongenae/userscripts
 // @author       g-ongenae
-// @version      1.0.6
+// @version      1.0.7
 // @description  Adds a button left of the back/forward arrows of Slack's top bar that folds the sidebar (workspace name, channels, DMs…) so the conversation takes its space. The choice is remembered.
 // @description:fr Ajoute un bouton à gauche des flèches de navigation dans la barre supérieure de Slack. Il replie la barre latérale (nom de l’espace de travail, canaux, messages directs…) pour donner plus de place à la conversation. Le choix est mémorisé.
 // @license      MIT
@@ -36,9 +36,14 @@
   // is open, the thread pane), the sidebar's from --ia4-layout-sidebar-width, set inline on the tab panel.
   // Some views, such as Threads, place their panes by grid line rather than by area name, so shrink the
   // sidebar's column to nothing instead of renaming areas: the conversation then fills the space either way.
+  // Other views, such as Direct Messages with a thread open, size the conversation's column from
+  // --ia4-layout-primary-width, in pixels, rather than auto: let it take the space the sidebar leaves too.
   const style = document.createElement('style');
   style.textContent = `
-    html[${FOLDED}] .p-ia4_client .p-client_workspace__tabpanel { --ia4-layout-sidebar-width: 0px !important; }
+    html[${FOLDED}] .p-ia4_client .p-client_workspace__tabpanel {
+      --ia4-layout-sidebar-width: 0px !important;
+      --ia4-layout-primary-width: minmax(0, 1fr) !important;
+    }
     html[${FOLDED}] .p-ia4_client .p-view_contents--sidebar,
     html[${FOLDED}] .p-ia4_client__resizer--sidebar { display: none !important; }
     #${BUTTON_ID} { display: flex; align-self: center; margin-right: 4px; }
