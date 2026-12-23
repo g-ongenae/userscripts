@@ -92,16 +92,20 @@ storage on that browser only: clearing the site's data erases them.
 ### [`github/collapse-files.user.js`](../userscripts/github/collapse-files.user.js)
 
 Collapses deleted files, lockfiles, test files and config files in GitHub pull
-request diffs (**Files changed**, classic `/files` and new `/changes` views)
-and compare views (`/compare/<base>...<head>`), including those loaded later as
+request diffs (**Files changed**, classic `/files` and new `/changes` views,
+and a pull request's commits), commit views (`/commit/<sha>`) and compare views
+(`/compare/<base>...<head>`), including those loaded later as
 the page scrolls, and tags each one after its name: a red **deleted**, a grey
 **lock**, a green **test** or an orange
 **config**. A file gets one tag, in that order, so a deleted config file is
 tagged **deleted**.
 
 - Deleted files are read from the page: the header of the classic view, or the
-  diff summaries in the data of the new view (fetched once per pull request
-  after a navigation inside GitHub).
+  diff summaries in the data of the new pull request and commit views (fetched
+  once per page after a navigation inside GitHub). A commit view embeds only
+  its first files, so a deleted file it loads later as the page scrolls is not
+  tagged **deleted** (it is still collapsed if it is a lock, test or config
+  file).
 - Lockfiles are the names of `LOCKFILE_NAMES` (`package-lock.json`,
   `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`, `go.sum`, `poetry.lock`…).
 - Test files are named `<name>.<pattern>.<ext>` with the patterns of
