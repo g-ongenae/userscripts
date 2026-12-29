@@ -2,7 +2,7 @@
 // @name         GitHub — Collapse Files
 // @namespace    https://github.com/g-ongenae/userscripts
 // @forked-from  https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files
-// @version      0.5.0
+// @version      0.6.0
 // @description  Collapse deleted files, lockfiles, test files and config files in GitHub PR, commit and compare diffs, and tag each one after its name.
 // @description:fr  Réduit les fichiers supprimés, lockfiles, fichiers de test et de configuration dans les diffs de PR, de commit et de comparaison GitHub, et les étiquette après leur nom.
 // @author       Roxi3906, g-ongenae
@@ -73,7 +73,7 @@
   const HEADER = '[data-diff-header-wrapper], [class*="diffHeaderWrapper"], .file-header';
   const BADGE = 'gh-collapse-files-badge';
   let route = '';
-  const manuallyExpanded = new Set();
+  const manuallyToggled = new Set();
   let scheduled = false;
 
   // Pull request diffs (classic /files and /commits/<sha>, React /changes), commit views (/commit/<sha>, React) and
@@ -191,7 +191,7 @@
     const next = diffRoute();
     if (next !== route) {
       route = next;
-      manuallyExpanded.clear();
+      manuallyToggled.clear();
     }
     return Boolean(route);
   };
@@ -225,14 +225,22 @@
   const collapseFiles = () => {
     scheduled = false;
     if (!syncRoute()) return;
+    const files = [];
     for (const header of document.querySelectorAll(HEADER)) {
       if (!inDiff(header)) continue;
       const path = filePath(header);
+      if (!path) continue;
       const kind = kindOf(header, path);
       tag(header, kind);
-      if (!kind || manuallyExpanded.has(path)) continue;
+      files.push({ header, path, kind });
+    }
+
+    // Recheck the whole diff as files load or deletion statuses arrive.
+    const showAll = files.length === 1 || files.every((file) => file.kind);
+    for (const { header, path, kind } of files) {
+      if ((!showAll && !kind) || manuallyToggled.has(path)) continue;
       const button = toggleButton(header);
-      if (button && !button.disabled && isExpanded(button)) button.click();
+      if (button && !button.disabled && isExpanded(button) !== showAll) button.click();
     }
   };
 
@@ -265,9 +273,8 @@
       if (!event.isTrusted || !syncRoute()) return;
       const button = event.target instanceof Element ? event.target.closest('button') : null;
       const header = button?.closest(HEADER);
-      if (!header || !inDiff(header) || button !== toggleButton(header) || isExpanded(button)) return;
-      const path = filePath(header);
-      if (kindOf(header, path)) manuallyExpanded.add(path);
+      if (!header || !inDiff(header) || button !== toggleButton(header)) return;
+      manuallyToggled.add(filePath(header));
     },
     true,
   );

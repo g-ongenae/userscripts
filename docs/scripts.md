@@ -121,7 +121,10 @@ tagged **deleted**.
   `renovate.json`, `dependabot.yml`, `biome.json`, `turbo.json`…). CI workflows
   are not config files.
 
-A file expanded by hand stays expanded until you leave the diff.
+If the diff has just one file or every file has a tag, the script expands
+all files and keeps the tags visible. In mixed diffs, it collapses only
+tagged files. Files you expand or collapse by hand stay that way until you
+leave the diff.
 A fork of
 [Roxi3906's script](https://github.com/roxi3906/magic-monkey-scripts/tree/main/scripts/github-collapse-test-files).
 
